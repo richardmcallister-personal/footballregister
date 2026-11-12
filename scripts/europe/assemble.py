@@ -5,8 +5,12 @@ NAMES = {'UCL': 'European Cup / Champions League', 'UEL': 'UEFA Cup / Europa Lea
     'UIC': 'Intertoto Cup', 'USC': 'UEFA Super Cup', 'CWCup': 'Intercontinental Cup / Club World Cup', 'LIB': 'Copa Libertadores', 'SUD': 'Copa Sudamericana', 'RECOPA': 'Recopa Sudamericana',
     'CONM': 'Other CONMEBOL competitions', 'CCC': 'CONCACAF Champions Cup', 'LC': 'Leagues Cup', 'CONC': 'Other CONCACAF competitions', 'OTHER': 'Other international competitions'}
 ORDER = ['UCL', 'UEL', 'UECL', 'CWC', 'ICFC', 'UIC', 'USC', 'CWCup', 'LIB', 'SUD', 'RECOPA', 'CONM', 'CCC', 'LC', 'CONC', 'OTHER']
-ROUND = [  # (regex, short, rank)  rank: higher = further
-    (r'winner|champion', 'W', 100), (r'^final|\bfinal$|^f$', 'F', 90), (r'runner', 'F', 90), (r'semi|^sf', 'SF', 80), (r'quarter|^qf', 'QF', 70),
+ROUND = [  # (regex, short, rank)  rank: higher = further. Order matters: the first match wins,
+    # so semi/quarter are tested before the final — \bfinal$ also matches "Quarter-Final", the hyphen
+    # being a word boundary, which once promoted a won quarter-final to winning the competition.
+    # "Winners"/"Champions" must be the whole label; a stray "UEFA Champions League" is not a result.
+    (r'^(winners?|champions?)$', 'W', 100), (r'semi|^sf', 'SF', 80), (r'quarter|^qf', 'QF', 70),
+    (r'^final|\bfinal$|^f$', 'F', 90), (r'runner', 'F', 90),
     (r'round of 16|^r16|1/8|eighth|last 16', 'R16', 60), (r'round of 32|^r32|1/16|last 32', 'R32', 50), (r'knockout|play-?off|^kpo|^po\b', 'PO', 45),
     (r'league phase|^lge', 'LP', 42), (r'group|^grp|^g\d|^gs', 'GS', 40), (r'third|^r3|^3r|^3$|^3rd', 'R3', 35), (r'second|^r2|^2r|^2$|^2nd', 'R2', 30),
     (r'first|^r1|^1r|^1$|^1st', 'R1', 25), (r'prelim|qualif|^q|^pr|^p$', 'Q', 10)]

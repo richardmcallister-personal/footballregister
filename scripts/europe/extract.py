@@ -9,10 +9,14 @@ for cid, t in CW.items(): by_title.setdefault(t, cid)
 clubs = {c['espn_id']: c for c in CL['clubs']}
 
 COMP = [  # (regex on competition text, key, display)
+    # Order matters: the first match wins, so the specific names come first. "European Cup Winners'
+    # Cup" contains "european cup" and "UEFA Cup Winners' Cup" contains "uefa cup", so either would
+    # otherwise be filed as the European Cup; "CONCACAF Champions League" contains "champions league".
+    (r"cup winners'? cup|cup winners cup", 'CWC', "Cup Winners' Cup"),
+    (r'concacaf champions|concachampions|concacaf champion', 'CCC', 'CONCACAF Champions Cup'),
     (r'champions league|european cup|european champion clubs', 'UCL', 'European Cup / Champions League'),
     (r'europa league|uefa cup\b', 'UEL', 'UEFA Cup / Europa League'),
     (r'conference league', 'UECL', 'Conference League'),
-    (r"cup winners'? cup|cup winners cup", 'CWC', "Cup Winners' Cup"),
     (r'fairs cup', 'ICFC', 'Inter-Cities Fairs Cup'),
     (r'intertoto', 'UIC', 'Intertoto Cup'),
     (r'uefa super cup|european super cup', 'USC', 'UEFA Super Cup'),
