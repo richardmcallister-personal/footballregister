@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Compare clubs · footballclub.wiki</title>
+<meta name="description" content="Line up two clubs side by side: honours, ground and capacity, league position, record holders, continental record and the meetings between them.">
+<link rel="canonical" href="https://footballclub.wiki/compare/">
+<meta property="og:title" content="Compare two clubs · footballclub.wiki">
+<meta property="og:description" content="Honours, capacity, records, position and head-to-head, side by side.">
+<meta property="og:image" content="https://footballclub.wiki/og-image.png">
+<meta property="og:url" content="https://footballclub.wiki/compare/">
+<meta name="theme-color" content="#F8F6F1">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Literata:opsz,wght@7..72,400;7..72,600&family=Public+Sans:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="/annual.css?v=8">
+<script>try{const t=localStorage.getItem('ecr-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+/* Compare: two columns of the same facts, the better figure in each row marked. */
+main .wrap{padding-block:18px 40px}
+.pick{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:start;margin-top:16px}
+.pick .vs{align-self:center;font:700 22px var(--display);color:var(--mute);padding-top:40px}
+.pick .search input{min-height:46px}
+.pick .chosen{display:flex;gap:12px;align-items:center;margin-top:10px;min-height:52px}
+.pick .chosen img{width:48px;height:48px;object-fit:contain}
+.pick .chosen b{font:700 24px/1 var(--display)}
+.pick .chosen small{display:block;color:var(--mute);font-size:13px;margin-top:3px}
+.pick .chosen button{margin-left:auto}
+table.cmp{width:100%;border-collapse:collapse;margin-top:22px;font-family:var(--body);font-size:16px;font-variant-numeric:tabular-nums}
+table.cmp th{font:800 12.5px var(--ui);color:var(--mute);text-align:left;padding:14px 8px 5px 0;border-bottom:2px solid var(--ink)}
+table.cmp th.grp{padding-top:26px}
+table.cmp td{padding:9px 8px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+table.cmp td.k{font:600 13px var(--ui);color:var(--mute);width:22%}
+table.cmp td.a,table.cmp td.b{width:39%}
+table.cmp td.win{font-weight:700;box-shadow:inset 3px 0 0 var(--up);padding-left:8px}
+table.cmp td.b.win{box-shadow:inset 3px 0 0 var(--up)}
+table.cmp .mute{color:var(--mute);font-size:14px}
+.h2h{margin-top:28px}
+.h2h .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.h2h .box{border:1px solid var(--border);background:var(--land);padding:12px 14px}
+.h2h .box b{display:block;font:700 34px/1 var(--display)}
+.h2h .box span{font-size:13px;color:var(--mute)}
+.meet{list-style:none;margin:10px 0 0;padding:0}
+.meet li{display:grid;grid-template-columns:7ch minmax(0,1fr) auto;gap:12px;padding:7px 0;border-bottom:1px solid var(--rule);font-size:14.5px}
+.meet li b{font-variant-numeric:tabular-nums}
+.meet li .r{color:var(--mute)}
+.btns.row{margin-top:18px}
+@media (max-width:760px){
+  .pick{grid-template-columns:1fr;gap:8px}.pick .vs{display:none}
+  table.cmp{font-size:15px}table.cmp td.k{width:30%}
+  .h2h .grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header class="mast"><div class="wrap">
+  <a class="brand" href="/">footballclub<i>.wiki</i></a>
+  <div class="right">
+    <nav class="top" aria-label="Sections"><a href="/">Leagues</a><a href="/nations/">Nations</a><a href="/worldcup/">World Cup</a><a href="/grounds/">Grounds</a><a href="/near/">Near me</a><a href="/compare/" aria-current="page">Compare</a></nav>
+    <div class="tools"><button class="ghost" id="theme" type="button">Dark mode</button></div>
+  </div>
+</div></header>
+<main><div class="wrap">
+  <h1 class="title">Compare two clubs</h1>
+  <p class="dek">Pick any two of the 494 clubs in the register and see them side by side: honours, ground, league position, record holders, their record across borders and every meeting between them.</p>
+  <div class="pick">
+    <div><div class="search"><label for="qa" class="sr">First club</label><input id="qa" type="search" placeholder="First club…" autocomplete="off"><ul class="results" id="ra" hidden></ul></div><div class="chosen" id="ca"></div></div>
+    <div class="vs">v</div>
+    <div><div class="search"><label for="qb" class="sr">Second club</label><input id="qb" type="search" placeholder="Second club…" autocomplete="off"><ul class="results" id="rb" hidden></ul></div><div class="chosen" id="cb"></div></div>
+  </div>
+  <div id="out"><p class="empty">Choose two clubs to compare. Try <a href="#c360-c364">Manchester United v Liverpool</a>, <a href="#c86-c83">Real Madrid v Barcelona</a> or <a href="#c2564-c615">Shamrock Rovers v Bohemians</a>.</p></div>
+</div></main>
+<footer class="colophon"><div class="wrap">
+  <div class="feed" id="feed"><i></i>Daily snapshot</div>
+  <p><b>Sources.</b> Club facts from Wikipedia club and stadium pages and official club sites; positions from ESPN’s public feed or the daily snapshot; continental records and head-to-head from each club’s European-record tables on Wikipedia, as compiled for the “Across borders” section.</p>
+</div></footer>
+<script src="/annual.js?v=10"></script>
+<script>
+(async function(){
+  const $=s=>document.querySelector(s),esc=FCW.esc,fmt=FCW.fmt;
+  FCW.initTheme();
+  const D=await FCW.load();
+  let A=null,B=null,EA=null,EB=null;
+  const parse=()=>{const m=location.hash.match(/^#c(\d+)(?:-c(\d+))?$/);return m?[D.byId[m[1]]||null,D.byId[m[2]]||null]:[null,null]};
+  const setHash=()=>{const h=(A?'c'+A.espn_id:'')+(B?'-c'+B.espn_id:'');try{history.replaceState(null,'','#'+h)}catch(e){}};
+  const chosen=(el,c,side)=>{el.innerHTML=c?`<img src="${FCW.crest(c)}" alt=""><div><b>${esc(c.name)}</b><small>${esc(D.L[c.league].name)} · ${esc(c.city||'')}</small></div><button class="ghost" type="button" data-side="${side}">Change</button>`:'';
+    const b=el.querySelector('button');if(b)b.onclick=()=>{if(side==='a'){A=null;EA=null}else{B=null;EB=null};setHash();draw()}};
+  const europe=id=>fetch('/data/europe/'+id+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);
+  const num=v=>v==null||v===''?null:Number(String(v).replace(/[+,]/g,''));
+  function row(label,va,vb,opts={}){
+    const na=opts.raw?opts.raw[0]:num(va),nb=opts.raw?opts.raw[1]:num(vb);
+    let wa='',wb='';
+    if(opts.cmp!=='none'&&na!=null&&nb!=null&&na!==nb){const hi=opts.cmp==='low'?na<nb:na>nb;wa=hi?' win':'';wb=hi?'':' win'}
+    const show=v=>v==null||v===''?'<span class="mute">—</span>':v;
+    return `<tr><td class="k">${label}</td><td class="a${wa}">${show(va)}</td><td class="b${wb}">${show(vb)}</td></tr>`;
+  }
+  const grp=t=>`<tr><th class="grp" colspan="3">${t}</th></tr>`;
+  function pos(c){const r=FCW.rankOf(D,c);return r?{t:`${FCW.ord(r.rank)}${r.conf?' in the '+esc(FCW.confLabel(r.conf)):''} · ${esc(r.pts)} pts from ${esc(r.p)}`,n:-r.rank}:{t:null,n:null}}
+  function cont(c){const L=D.L[c.league],lab=L.cont_long||['European Cup / Champions League','UEFA Cup / Europa League','Conference League'];
+    return [[lab[0].replace(/^the /,''),c.ucl],[lab[1].replace(/^the /,''),c.uel],...(L.cont_long?[]:[['Conference League',c.uecl]])]}
+  function europeRows(){
+    if(!EA&&!EB)return '';
+    const g=(E,k)=>E?E[k]:null;
+    const seasons=E=>E?E.seasons.length:0,ties=E=>E?E.seasons.reduce((n,s)=>n+s.ties.length,0):0;
+    const wins=E=>E?E.comps.filter(x=>x.best==='W').map(x=>x.name.split(' / ').pop()+(x.titles?' ×'+x.titles:'')).join(', '):'';
+    const best=E=>{if(!E)return null;const o=['W','F','SF','QF','R16','R32','PO','LP','GS','R3','R2','R1','Q'];const b=E.comps.map(x=>x.best).filter(x=>o.includes(x)).sort((a,b)=>o.indexOf(a)-o.indexOf(b))[0];return {W:'Winners',F:'Final',SF:'Semi-finals',QF:'Quarter-finals',R16:'Round of 16',R32:'Round of 32',PO:'Play-off',LP:'League phase',GS:'Group stage'}[b]||b};
+    const cty=E=>E?E.countries.length:0;
+    return grp('Across borders')+row('Seasons in continental competition',seasons(EA)||null,seasons(EB)||null)+row('Ties played',ties(EA)||null,ties(EB)||null)
+      +row('Continental titles',wins(EA)||null,wins(EB)||null,{cmp:'none'})+row('Best run',best(EA),best(EB),{cmp:'none'})+row('Countries faced',cty(EA)||null,cty(EB)||null);
+  }
+  function h2h(){
+    if(!A||!B)return '';
+    const from=(E,me,other)=>E?E.seasons.flatMap(s=>s.ties.filter(t=>t.id===other.espn_id).map(t=>({s:s.s,comp:s.comp,r:t.r,h:t.h,a:t.a,agg:t.agg,o:t.o,via:t.via,me}))):[];
+    let list=from(EA,A,B);
+    if(!list.length){list=from(EB,B,A).map(t=>({...t,o:t.o==='W'?'L':t.o==='L'?'W':t.o,h:t.a,a:t.h,agg:t.agg?t.agg.split(/[–-]/).reverse().join('–'):null}))}
+    const w=list.filter(t=>t.o==='W').length,l=list.filter(t=>t.o==='L').length,d=list.filter(t=>t.o==='D').length;
+    const same=A.league===B.league,st=D.live.standings[A.league]||[];
+    const dist=A.lat!=null&&B.lat!=null?FCW.km(FCW.dist(A,B))+' km between the grounds':'';
+    const names=k=>({UCL:'European Cup / Champions League',UEL:'UEFA Cup / Europa League',UECL:'Conference League',CWC:"Cup Winners' Cup",ICFC:'Fairs Cup',UIC:'Intertoto Cup',USC:'Super Cup',CWCup:'Intercontinental / Club World Cup',LIB:'Libertadores',SUD:'Sudamericana',CCC:'CONCACAF Champions Cup',LC:'Leagues Cup'}[k]||k);
+    return `<section class="h2h"><h2 class="sec">Head to head</h2>
+      ${list.length?`<div class="grid"><div class="box"><b>${w}</b><span>${esc(A.name)} wins (ties)</span></div><div class="box"><b>${d}</b><span>drawn / undecided</span></div><div class="box"><b>${l}</b><span>${esc(B.name)} wins (ties)</span></div></div>
+      <ul class="meet">${list.slice().reverse().map(t=>`<li><b>${esc(t.s)}</b><span>${esc(names(t.comp))}${t.r?' · '+esc(t.r):''}</span><span class="r">${esc([t.h,t.a].filter(Boolean).join(', ')||t.agg||'')}${t.agg&&t.h&&t.a?' (agg '+esc(t.agg)+')':''}</span></li>`).join('')}</ul>
+      <p class="note">Continental meetings only, scores read ${esc(A.name)} first${same?'; domestic league meetings are not in the register':''}. ${dist}</p>`
+      :`<p class="note">${same?'Same league, but no continental meeting on record':'No meeting in continental competition on record'}. ${dist}</p>`}
+    </section>`;
+  }
+  function draw(){
+    chosen($('#ca'),A,'a');chosen($('#cb'),B,'b');
+    document.title=(A&&B?`${A.name} v ${B.name}`:'Compare clubs')+' · footballclub.wiki';
+    if(!A||!B){$('#out').innerHTML=`<p class="empty">${A||B?'Now pick the second club.':'Choose two clubs to compare. Try <a href="#c360-c364">Manchester United v Liverpool</a>, <a href="#c86-c83">Real Madrid v Barcelona</a> or <a href="#c2564-c615">Shamrock Rovers v Bohemians</a>.'}</p>`;return}
+    const pa=pos(A),pb=pos(B),ca=cont(A),cb=cont(B);
+    const titleLab=c=>D.L[c.league].titles_label||(c.league==='usa.1'?'MLS Cups':'League titles');
+    $('#out').innerHTML=`<div class="tw"><table class="cmp">
+      <thead><tr><th></th><th>${esc(A.name)}</th><th>${esc(B.name)}</th></tr></thead><tbody>
+      ${row('League',esc(D.L[A.league].name),esc(D.L[B.league].name),{cmp:'none'})}
+      ${row('Position now',pa.t,pb.t,{raw:[pa.n,pb.n]})}
+      ${row('Founded',A.founded,B.founded,{cmp:'low'})}
+      ${grp('Honours')}
+      ${row(titleLab(A)===titleLab(B)?titleLab(A):titleLab(A)+' / '+titleLab(B),A.league_titles,B.league_titles)}
+      ${row(A.cup_name===B.cup_name?esc(A.cup_name||'Cup'):esc(A.cup_name||'Cup')+' / '+esc(B.cup_name||'Cup'),A.cup_wins,B.cup_wins)}
+      ${ca.map((x,i)=>row(x[0]===cb[i][0]?esc(x[0]):esc(x[0])+' / '+esc(cb[i][0]),x[1]||0,cb[i][1]||0)).join('')}
+      ${A.league==='usa.1'||B.league==='usa.1'?row('Supporters’ Shield',A.supporters_shield||0,B.supporters_shield||0):''}
+      ${grp('Ground')}
+      ${row('Stadium',esc(A.stadium),esc(B.stadium),{cmp:'none'})}
+      ${row('Capacity',fmt(A.capacity),fmt(B.capacity),{raw:[A.capacity,B.capacity]})}
+      ${row('City',esc(A.city),esc(B.city),{cmp:'none'})}
+      ${grp('People')}
+      ${row('Manager',esc(A.manager),esc(B.manager),{cmp:'none'})}
+      ${row('Captain',esc(A.captain),esc(B.captain),{cmp:'none'})}
+      ${row('Record scorer',A.record_scorer?esc(A.record_scorer)+(A.record_scorer_goals?', '+A.record_scorer_goals:''):null,B.record_scorer?esc(B.record_scorer)+(B.record_scorer_goals?', '+B.record_scorer_goals:''):null,{raw:[A.record_scorer_goals,B.record_scorer_goals]})}
+      ${row('Most appearances',A.record_apps?esc(A.record_apps)+(A.record_apps_count?', '+A.record_apps_count:''):null,B.record_apps?esc(B.record_apps)+(B.record_apps_count?', '+B.record_apps_count:''):null,{raw:[A.record_apps_count,B.record_apps_count]})}
+      ${europeRows()}
+      </tbody></table></div>
+      ${h2h()}
+      <div class="btns row"><a href="/club/#c${A.espn_id}">Open ${esc(A.name)}</a><a href="/club/#c${B.espn_id}">Open ${esc(B.name)}</a><a class="pri" href="#c${B.espn_id}-c${A.espn_id}" id="swap">Swap sides</a></div>
+      <p class="note">The green bar marks the higher figure (earlier founding, higher position). Honours as compiled in the register; continental figures from the “Across borders” tables.</p>`;
+  }
+  async function apply(){
+    const [a,b]=parse();
+    const changed=a!==A||b!==B;A=a;B=b;
+    if(!changed&&EA!==null)return draw();
+    draw();
+    const [ea,eb]=await Promise.all([A?europe(A.espn_id):null,B?europe(B.espn_id):null]);
+    if(parse()[0]!==A||parse()[1]!==B)return;
+    EA=ea;EB=eb;draw();
+  }
+  FCW.attachSearch(D,$('#qa'),$('#ra'),undefined,c=>{A=c;setHash();apply()});
+  FCW.attachSearch(D,$('#qb'),$('#rb'),undefined,c=>{B=c;setHash();apply()});
+  addEventListener('hashchange',apply);
+  FCW.feedLine(D);apply();
+  FCW.refreshStandings(D).then(()=>{FCW.feedLine(D);if(A&&B)draw()}).catch(()=>{});
+})().catch(e=>{document.getElementById('out').innerHTML='<p class="empty">The register didn’t load. Check your connection and reload the page.</p>';console.error(e)});
+FCW.registerSW();
+</script>
+</body>
+</html>

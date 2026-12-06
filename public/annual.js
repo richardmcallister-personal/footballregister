@@ -508,7 +508,7 @@ FCW.siteFooter=function(){
     <div class="fbrand"><a class="fname" href="/"><img src="/apple-touch-icon.png" alt="" width="40" height="40">footballclub<i>.wiki</i></a>
       <p>A football annual: 494 clubs across twenty-seven leagues in Europe and the Americas, every ground on the map, and all 211 FIFA nations.</p></div>
     <div class="fcols">
-      ${col('Sections',[['/','Leagues and tables'],['/nations/','Nations'],['/worldcup/','World Cup 2026'],['/grounds/','Grounds map'],['/near/','A match near me']])}
+      ${col('Sections',[['/','Leagues and tables'],['/nations/','Nations'],['/worldcup/','World Cup 2026'],['/grounds/','Grounds map'],['/near/','A match near me'],['/compare/','Compare two clubs']])}
       ${col('Leagues',[['/#eng-1','Premier League'],['/#esp-1','La Liga'],['/#ita-1','Serie A'],['/#ger-1','Bundesliga'],['/#fra-1','Ligue 1']])}
       ${col('Confederations',[['/nations/#UEFA','UEFA'],['/nations/#CONMEBOL','CONMEBOL'],['/nations/#CONCACAF','CONCACAF'],['/nations/#CAF','CAF'],['/nations/#AFC','AFC']])}
     </div>
@@ -518,7 +518,43 @@ FCW.siteFooter=function(){
   </div>`;
   f.insertBefore(d,f.firstChild);
 };
+
+// ---------- jump box: one search on every page, straight to a club or nation (press / to focus) ----------
+FCW.installJump=function(){
+  const right=document.querySelector('.mast .right');if(!right||document.getElementById('jump'))return;
+  const box=document.createElement('div');box.className='search jump';
+  box.innerHTML=`<label for="jump" class="sr">Jump to a club or nation</label><input id="jump" type="search" placeholder="Jump to a club or nation…" autocomplete="off" aria-autocomplete="list" aria-controls="jumpres"><ul class="results" id="jumpres" hidden></ul>`;
+  const tools=right.querySelector('.tools');right.insertBefore(box,tools);
+  const input=box.querySelector('input'),list=box.querySelector('ul');
+  let data=null,loading=null,sel=-1;
+  const load=()=>loading||(loading=Promise.all([fetch('/data/clubs.json').then(r=>r.json()),fetch('/data/nations.json').then(r=>r.json()).catch(()=>({nations:[]}))])
+    .then(([C,N])=>{data=[...C.clubs.map(c=>({t:'c',id:c.espn_id,name:c.name,sub:(C.leagues[c.league]||{}).name||'',extra:[c.city,c.stadium],img:FCW.crest(c),href:'/club/#c'+c.espn_id})),
+      ...(N.nations||[]).map(n=>({t:'n',id:n.id,name:n.name,sub:'National team · '+(n.conf||''),extra:[n.code,n.nickname],img:'/img/flags/'+n.id+'.png',href:'/nation/#'+n.id}))]}));
+  const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+  function hits(t){
+    const q=norm(t);if(!q||!data)return [];
+    const score=x=>{const n=norm(x.name);if(n===q)return 0;if(n.startsWith(q))return 1;if(n.split(/\s+/).some(w=>w.startsWith(q)))return 2;if(n.includes(q))return 3;if(x.extra.some(e=>norm(e).includes(q)))return 4;return 9};
+    return data.map(x=>[score(x),x]).filter(p=>p[0]<9).sort((a,b)=>a[0]-b[0]||(a[1].t==='c'?0:1)-(b[1].t==='c'?0:1)||a[1].name.localeCompare(b[1].name)).slice(0,9).map(p=>p[1]);
+  }
+  function paint(){
+    const h=hits(input.value.trim());sel=-1;
+    list.innerHTML=h.length?h.map((x,i)=>`<li><a href="${x.href}" data-i="${i}"><img class="${x.t==='n'?'flag':''}" src="${x.img}" alt="">${esc(x.name)}<small>${esc(x.sub)}</small></a></li>`).join(''):(input.value.trim()?'<li class="none">Nothing by that name.</li>':'');
+    list.hidden=!list.innerHTML;
+  }
+  input.addEventListener('focus',()=>{load().then(()=>{if(input.value.trim())paint()})});
+  input.addEventListener('input',()=>{load().then(paint)});
+  input.addEventListener('keydown',e=>{
+    const items=[...list.querySelectorAll('a')];
+    if(e.key==='Escape'){list.hidden=true;input.value='';input.blur();return}
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){if(!items.length)return;e.preventDefault();sel=(sel+(e.key==='ArrowDown'?1:-1)+items.length)%items.length;items.forEach((a,i)=>a.classList.toggle('sel',i===sel));items[sel].scrollIntoView({block:'nearest'});return}
+    if(e.key==='Enter'){const a=items[sel>=0?sel:0];if(a){e.preventDefault();location.href=a.getAttribute('href');list.hidden=true;input.value='';if(a.getAttribute('href').split('#')[0]===location.pathname)dispatchEvent(new HashChangeEvent('hashchange'))}}
+  });
+  list.addEventListener('click',e=>{const a=e.target.closest('a');if(a){list.hidden=true;input.value=''}});
+  document.addEventListener('click',e=>{if(!e.target.closest('.jump'))list.hidden=true});
+  document.addEventListener('keydown',e=>{if(e.key==='/'&&!/input|textarea|select/i.test((e.target&&e.target.tagName)||'')){e.preventDefault();input.focus()}});
+};
 FCW.registerSW=()=>{if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))};
 window.FCW=FCW;
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',FCW.siteFooter);else FCW.siteFooter();
+const boot=()=>{FCW.siteFooter();FCW.installJump()};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();

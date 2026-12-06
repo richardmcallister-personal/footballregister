@@ -245,3 +245,13 @@ footer.colophon details.srcs p{margin-top:4px}
 .record td{text-align:right;padding:7px 0;font-weight:700;font-size:17px;font-family:var(--display)}
 .record th:first-child,.record td:first-child{text-align:left}
 @media (max-width:900px){.cover .cc.flag img{width:72px;height:48px}.cover .cc.flag .ncrest{width:38px;height:38px}}
+
+/* jump box in the masthead */
+.mast .right{flex:1 1 auto;justify-content:flex-end}
+.mast .jump{flex:0 1 240px;min-width:150px}
+.mast .jump input{min-height:40px;padding:8px 10px;font-size:14px}
+.mast .jump .results{min-width:300px;right:auto;max-height:420px}
+.results a.sel{background:var(--tint)}
+.results img.flag{width:27px;height:18px;object-fit:cover;border:1px solid var(--border);background:#fff}
+@media (max-width:1240px){.mast .jump{flex:1 1 100%;order:3;max-width:420px}.mast .jump .results{right:0;min-width:0}}
+@media (max-width:900px){.mast .right{width:100%}.mast .right nav.top{flex:1 1 100%}.mast .jump{flex:1 1 auto;order:0;max-width:none}.mast .tools{order:1}}

@@ -2,8 +2,9 @@
 
 Static site: 494 clubs across twenty-seven leagues in Europe and the Americas, plus all 211 FIFA national teams.
 Pages: Leagues (`index.html`), Club (`club/`, `#c<espn_id>`), Grounds (`grounds/`), Nations (`nations/`, `#uefa` etc.),
-Nation (`nation/`, `#n<espn_id>`), World Cup 2026 (`worldcup/`) and A match near me (`near/`, `#<city-country>`),
-sharing `annual.css` and `annual.js` (theme, data, live ESPN layer, maps, nation helpers, the near-me search).
+Nation (`nation/`, `#n<espn_id>`), World Cup 2026 (`worldcup/`), A match near me (`near/`, `#<city-country>`) and Compare (`compare/`, `#c<id>-c<id>`),
+sharing `annual.css` and `annual.js` (theme, data, live ESPN layer, maps, nation helpers, the near-me search,
+the site footer and the masthead jump box — `FCW.installJump` adds the club/nation search to every page's header, so new pages need no markup for it; `/` focuses it).
 See README.md for the file layout and data model. This file covers how the site is run and how to work on it.
 
 ## Where things live
@@ -59,7 +60,11 @@ See README.md for the file layout and data model. This file covers how the site 
   (`nation_squads.json`, latest call-up from Wikipedia with `club_id` where the club is in the register),
   `h2h.json` (all-time head-to-head among FIFA members, computed from the martj42 international results
   dataset) and `worldcup2026.json` are static research files; rebuild them by hand when needed.
-- League of Ireland isn't on ESPN: edit `scripts/irl_static.json` by hand.
+- League of Ireland isn't on ESPN. `refresh.py` reads its table from Wikipedia's
+  `Template:<year> League of Ireland Premier Division table` (the sports-table params, current year then the one
+  before) and each club's next match from TheSportsDB's free feed (`eventsnext.php`, key `123`, ids in
+  `TSDB_TEAMS`); `scripts/irl_static.json` is only the fallback and the name/id list. If a club is promoted into
+  the division, add its ESPN id to the static file and its TheSportsDB id to the map.
 - The page also calls ESPN live in the browser; the committed snapshot is the fallback and first paint.
 - Run locally with `python3 scripts/refresh.py` — it rewrites the two data files, so don't commit
   them alongside unrelated changes unless intended.

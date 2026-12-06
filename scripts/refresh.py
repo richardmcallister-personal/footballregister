@@ -3,8 +3,9 @@
 public soccer feed
 (and the FIFA ranking as kept on Wikipedia).
 
-Run daily by .github/workflows/refresh.yml. The League of Ireland is not carried by ESPN,
-so its table/fixtures come from scripts/irl_static.json (edit by hand or extend this script).
+Run daily by .github/workflows/refresh.yml. The League of Ireland is not carried by ESPN, so
+its table is read from the Wikipedia season table template and each club's next match from
+TheSportsDB's free feed (key "123"); scripts/irl_static.json is the fallback when either is down.
 No API key needed. Standard library only.
 """
 import json, re, sys, time, datetime, pathlib, urllib.request, urllib.parse
@@ -77,6 +78,107 @@ def write_fixtures(fix):
     json.dump({"generated": now_z(), "days": FIXTURE_DAYS, "fixtures": fix},
               open(PUB / "fixtures.json", "w"), ensure_ascii=False)
     print("fixtures:", len(fix))
+
+
+# ---------- League of Ireland: Wikipedia table + TheSportsDB next matches ----------
+TSDB = "https://www.thesportsdb.com/api/v1/json/123"
+TSDB_TEAMS = {"2564": "133978", "615": "134043", "7588": "134792", "20297": "138033", "2712": "134354", "2559": "134618",
+              "18968": "138034", "7587": "139307", "6741": "134331", "7601": "134093"}   # espn id -> TheSportsDB id
+WIKI_UA = {"User-Agent": "footballclubwiki-bot/1.0 (https://footballclub.wiki)"}
+
+
+def irl_table(names):
+    """The Premier Division table from Template:<year> League of Ireland Premier Division table.
+    Tries the current year, then the one before (the season runs February–November)."""
+    year = datetime.datetime.now(datetime.timezone.utc).year
+    for y in (year, year - 1):
+        q = urllib.parse.urlencode({"action": "query", "format": "json", "formatversion": 2, "redirects": 1, "prop": "revisions",
+                                    "rvprop": "content", "rvslots": "main", "titles": f"Template:{y} League of Ireland Premier Division table"})
+        try:
+            with urllib.request.urlopen(urllib.request.Request("https://en.wikipedia.org/w/api.php?" + q, headers=WIKI_UA), timeout=30) as r:
+                page = json.load(r)["query"]["pages"][0]
+        except Exception as e:  # noqa: BLE001
+            print("irl table unavailable:", e, file=sys.stderr); return None
+        if page.get("missing"):
+            continue
+        t = page["revisions"][0]["slots"]["main"]["content"]
+        order = re.search(r"\|\s*team_order\s*=\s*([^\n|]+)", t)
+        if not order:
+            continue
+        codes = [c.strip() for c in order.group(1).split(",") if c.strip()]
+        rows = []
+        for i, code in enumerate(codes, 1):
+            g = lambda k: re.search(r"\|\s*%s_%s\s*=\s*(-?\d+)" % (k, code), t)
+            nm = re.search(r"\|\s*name_%s\s*=\s*(?:\[\[[^\]|]*\|)?([^\]\n|]+)" % code, t)
+            if not (g("win") and g("draw") and g("loss")):
+                continue
+            w, d, l, gf, ga = (int(g(k).group(1)) if g(k) else 0 for k in ("win", "draw", "loss", "gf", "ga"))
+            name = nm.group(1).strip() if nm else code
+            tid = next((k for k, v in names.items() if v == name or v.replace("'", "’") == name.replace("'", "’")), None)
+            rows.append({"id": tid, "name": name, "rank": i, "pts": str(3 * w + d), "p": str(w + d + l), "w": str(w), "d": str(d),
+                         "l": str(l), "gd": ("+%d" % (gf - ga)) if gf - ga > 0 else str(gf - ga)})
+        if len(rows) >= 8 and sum(1 for r in rows if r["id"]) >= 8:
+            return rows, y
+    return None
+
+
+def irl_next(tid):
+    """Next fixture for one club from TheSportsDB (free key returns the next event per team)."""
+    sid = TSDB_TEAMS.get(tid)
+    if not sid:
+        return None
+    d = get(f"{TSDB}/eventsnext.php?id={sid}", tries=2)
+    ev = ((d or {}).get("events") or [None])[0]
+    if not ev or not ev.get("dateEvent"):
+        return None
+    when = ev.get("strTimestamp") or (ev["dateEvent"] + "T" + (ev.get("strTime") or "19:45:00"))
+    if not when.endswith("Z"):
+        when = when + "Z"
+    rev = {v: k for k, v in TSDB_TEAMS.items()}
+    return {"date": when, "home": ev.get("strHomeTeam"), "away": ev.get("strAwayTeam"),
+            "home_id": rev.get(ev.get("idHomeTeam")), "away_id": rev.get(ev.get("idAwayTeam")),
+            "comp": ev.get("strLeague"), "venue": ev.get("strVenue")}
+
+
+def irl(snap, fix, checked):
+    """Fill snapshot.json for irl.1: live table and next matches where reachable, the static file otherwise."""
+    static = {}
+    irl_path = ROOT / "scripts" / "irl_static.json"
+    if irl_path.exists():
+        static = json.load(open(irl_path))
+    names = {tid: c["name"] for tid, c in static.items()}
+    got = irl_table(names)
+    if got:
+        rows, season = got
+        snap["standings"]["irl.1"] = rows
+        snap.setdefault("meta", {})["irl.1"] = {"table": "wikipedia", "season": season, "at": checked}
+        print("irl table from Wikipedia,", season, len(rows), "rows")
+    elif static:
+        rows = []
+        for tid, c in static.items():
+            t = c["table"]
+            rows.append({"id": tid, "name": c["name"], "rank": t["rank"], "pts": str(t["pts"]), "p": str(t["p"]),
+                         "w": str(t["w"]), "d": str(t["d"]), "l": str(t["l"]), "gd": str(t["gd"])})
+        snap["standings"]["irl.1"] = sorted(rows, key=lambda r: r["rank"])
+        print("irl table from the static file", file=sys.stderr)
+    live_next = 0
+    for tid, c in static.items():
+        n = irl_next(tid)
+        if n:
+            live_next += 1
+            comps = [n["comp"]] if n.get("comp") else []
+            prev = (snap["teams"].get(tid) or {}).get("competitions") or c.get("competitions", [])
+            snap["teams"][tid] = {"competitions": comps or prev, "next": n}
+            if n.get("home_id") == tid:
+                fix.append(dict(n, checked=checked))
+        else:
+            old = snap["teams"].get(tid) or {}
+            n = old.get("next") or c.get("next")
+            if n and n.get("date", "") < checked[:10]:
+                n = None    # a past match is not a next match
+            snap["teams"][tid] = {"competitions": old.get("competitions") or c.get("competitions", []), "next": n}
+        time.sleep(0.4)
+    print("irl next matches live:", live_next, "of", len(static))
 
 
 def irl_home_fixtures(checked):
@@ -233,24 +335,8 @@ def main():
             rosters[tid] = pl
         time.sleep(0.2)
 
-    # League of Ireland: hand-maintained static feed
-    irl_path = ROOT / "scripts" / "irl_static.json"
-    if irl_path.exists():
-        irl = json.load(open(irl_path))
-        rows = []
-        for tid, c in irl.items():
-            t = c["table"]
-            rows.append({"id": tid, "name": c["name"], "rank": t["rank"], "pts": str(t["pts"]), "p": str(t["p"]),
-                         "w": str(t["w"]), "d": str(t["d"]), "l": str(t["l"]), "gd": str(t["gd"])})
-            n = c.get("next")
-            if n:
-                n = {"date": n["date"], "home": n["home"], "away": n["away"],
-                     "home_id": tid if n["home"] == c["name"] else None, "away_id": tid if n["away"] == c["name"] else None,
-                     "comp": n["comp"], "venue": n.get("venue")}
-            snap["teams"][tid] = {"competitions": c.get("competitions", []), "next": n}
-        snap["standings"]["irl.1"] = sorted(rows, key=lambda r: r["rank"])
-
-    fix += irl_home_fixtures(now_z())
+    # League of Ireland: Wikipedia table + TheSportsDB next matches, static file as fallback
+    irl(snap, fix, now_z())
     write_fixtures(fix)
     json.dump(snap, open(PUB / "snapshot.json", "w"), ensure_ascii=False)
     json.dump(rosters, open(PUB / "rosters.json", "w"), ensure_ascii=False)
