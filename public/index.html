@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Literata:opsz,wght@7..72,400;7..72,600&family=Public+Sans:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/5.6.0/maplibre-gl.css">
-<link rel="stylesheet" href="/annual.css?v=9">
+<link rel="stylesheet" href="/annual.css?v=10">
 <script>try{const t=localStorage.getItem('ecr-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 /* Leagues: the reference table, with the selected club's entry and a locator map beside it. */
@@ -88,7 +88,7 @@ table.ref td.grd{max-width:16ch;overflow:hidden;text-overflow:ellipsis}
   </details>
 </div></footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/5.6.0/maplibre-gl.js"></script>
-<script src="/annual.js?v=10"></script>
+<script src="/annual.js?v=11"></script>
 <script>
 (async function(){
   const $=s=>document.querySelector(s),esc=FCW.esc,fmt=FCW.fmt;
@@ -119,10 +119,10 @@ table.ref td.grd{max-width:16ch;overflow:hidden;text-overflow:ellipsis}
       <p class="dek">${D.clubs.length} clubs in twenty-seven leagues, from the Premier League to the Brasileirão. Open a league for its table; every club has a page with its honours, ground and squad.</p>
       <div class="tw"><table class="ref"><thead><tr><th>League</th><th class="wide">Country</th><th class="n">Clubs</th><th>Leading</th><th class="n">Pts</th><th class="n wide">P</th></tr></thead><tbody>
       ${rows.map(r=>`<tr data-href="#${FCW.slug(r.k)}" tabindex="0"><td><a class="lg" href="#${FCW.slug(r.k)}">${esc(L[r.k].name)}</a></td><td class="wide mute">${esc(L[r.k].country||'')}</td><td class="n">${r.n}</td>
-        <td>${r.lead.map(c=>`<a class="club" href="/club/#c${c.espn_id}"><img src="${FCW.crest(c)}" alt=""><span>${esc(c.name)}</span></a>`).join(' · ')||'<span class="mute">—</span>'}</td>
+        <td>${r.lead.map(c=>`<a class="club" href="${FCW.clubURL(c)}"><img src="${FCW.crest(c)}" alt=""><span>${esc(c.name)}</span></a>`).join(' · ')||'<span class="mute">—</span>'}</td>
         <td class="n b">${esc(r.pts??'—')}</td><td class="n wide">${esc(r.p??'')}</td></tr>`).join('')}
       </tbody></table></div>
-      <p class="hint">MLS and Argentina’s Liga Profesional are led by one club in each conference or zone. League of Ireland figures refresh daily (Wikipedia table, TheSportsDB fixtures) rather than live.</p>`;
+      <p class="hint">MLS and Argentina’s Liga Profesional are led by one club in each conference or zone. League of Ireland figures refresh daily (Wikipedia table, TheSportsDB fixtures) rather than live. ${esc(FCW.asOf(D))}.</p>`;
     $('#page').querySelectorAll('tbody tr').forEach(tr=>{const go=e=>{if(e.target.closest('a'))return;location.hash=tr.dataset.href};tr.onclick=go;tr.onkeydown=e=>{if(e.key==='Enter')go(e)}});
     $('#entry').innerHTML=`<p class="note">Tap a crest on the map to open that club’s page.</p>`;
     if(map){FCW.dimLeague(map,'all');map.select(null);fitTo(D.clubs.filter(c=>FCW.region(D,c.league)==='eu'&&c.lon>-11))}
@@ -144,7 +144,7 @@ table.ref td.grd{max-width:16ch;overflow:hidden;text-overflow:ellipsis}
       ${s.map(r=>{const z=r.rank===1?'zone-top':(down&&!r.conf&&r.rank>size-down)?'zone-down':'';
         return `<tr class="${z} ${sel&&sel.espn_id===r.id?'sel':''}" data-id="${r.id}" tabindex="0">
         <td class="n b">${r.rank}</td>
-        <td><a class="club" href="/club/#c${r.id}"><img src="${FCW.crest(r.c)}" alt=""><span>${esc(r.c.name)}</span></a></td>
+        <td><a class="club" href="${FCW.clubURL(r.c)}"><img src="${FCW.crest(r.c)}" alt=""><span>${esc(r.c.name)}</span></a></td>
         <td class="n">${esc(r.p)}</td><td class="n wide">${esc(r.w)}</td><td class="n wide">${esc(r.d)}</td><td class="n wide">${esc(r.l)}</td>
         <td class="n">${esc(r.gd)}</td><td class="n b">${esc(r.pts)}</td>
         <td class="n wide mute">${r.c.founded??''}</td><td class="wide grd" title="${esc(r.c.stadium)}">${esc(r.c.stadium)}</td>
@@ -156,20 +156,20 @@ table.ref td.grd{max-width:16ch;overflow:hidden;text-overflow:ellipsis}
     const l=L[k];document.title=l.name+' · footballclub.wiki';
     const lead=all.filter(r=>r.rank===1);
     const titleNote=k==='usa.1'?'Titles are MLS Cups; positions are within each conference.':k==='arg.1'?'Positions are within each zone of the current tournament.':k==='mex.1'?'Titles count every short tournament; the table is the current Apertura.':(l.titles_label?'Titles are top-flight championships.':'Titles are league championships.');
-    const when=new Date(D.live.at).toLocaleDateString('en-GB',{day:'numeric',month:'long'});
+    const over=FCW.seasonOver(D,k);
     let body;
     if(l.conferences){
       const confs=[...new Set(all.map(r=>r.conf).filter(Boolean))].sort();
       body=confs.map(cf=>`<h2 class="conf">${esc(FCW.confLabel(cf))}</h2>${tableHTML(all.filter(r=>r.conf===cf),k)}`).join('');
     }else body=tableHTML(all,k);
     $('#page').innerHTML=`<h1 class="title">${esc(l.name)}</h1>
-      <p class="dek">${esc(l.country||'')}${l.season?', '+esc(l.season):''}. ${all.length} clubs${lead.length?`; ${lead.map(r=>esc(r.c.name)).join(' and ')} ${lead.length>1?(k==='arg.1'?'lead their zones':'lead their conferences'):'lead'} on ${esc(lead[0].pts)} points`:''}. Table as of ${esc(when)}${l.static?', refreshed daily':''}.</p>
+      <p class="dek">${esc(l.country||'')}${l.season?', '+esc(l.season):''}. ${all.length} clubs${lead.length?`; ${lead.map(r=>esc(r.c.name)).join(' and ')} ${lead.length>1?(k==='arg.1'?'lead their zones':'lead their conferences'):'lead'} on ${esc(lead[0].pts)} points`:''}. ${over?'<span class="over">Season complete</span> the final table. ':''}${esc(FCW.asOf(D))}${l.static?' (refreshed daily)':''}.</p>
       ${body}
       <div class="legend"><span><i style="background:var(--up)"></i>Leader</span>${FCW.RELEG[k]?`<span><i style="background:var(--warn)"></i>Relegation places</span>`:''}<span>${titleNote}</span></div>
       <p class="hint">${phone.matches?'Tap a club for its page. Swipe the table sideways for more columns.':'Select a row to see the club beside the table; the name opens its page. Column heads sort.'}</p>`;
     $('#page').querySelectorAll('th button').forEach(b=>b.onclick=()=>{const kk=b.dataset.k;sort=sort.k===kk?{k:kk,dir:-sort.dir}:{k:kk,dir:['name','stadium','rank'].includes(kk)?1:-1};league(k)});
     $('#page').querySelectorAll('tbody tr').forEach(tr=>{
-      const go=e=>{if(e.target.closest('a'))return;const c=D.byId[tr.dataset.id];if(phone.matches){location.href='/club/#c'+c.espn_id;return}pick(c,true)};
+      const go=e=>{if(e.target.closest('a'))return;const c=D.byId[tr.dataset.id];if(phone.matches){location.href=FCW.clubURL(c);return}pick(c,true)};
       tr.onclick=go;tr.onkeydown=e=>{if(e.key==='Enter')go(e)}});
     if(!sel||sel.league!==k)sel=(lead[0]&&lead[0].c)||clubsIn(k)[0];
     entry(sel);
@@ -182,7 +182,7 @@ table.ref td.grd{max-width:16ch;overflow:hidden;text-overflow:ellipsis}
       <p class="honours"><b>Honours</b> ${FCW.honours(D,c)}</p>
       ${FCW.factsHTML(D,c)}
       <h2 class="sec">Next match</h2>${FCW.nextHTML(D,c)}
-      <div class="btns"><a class="pri" href="/club/#c${c.espn_id}">Open club page</a><a href="/grounds/#c${c.espn_id}">On the grounds map</a></div>`;
+      <div class="btns"><a class="pri" href="${FCW.clubURL(c)}">Open club page</a><a href="/grounds/#c${c.espn_id}">On the grounds map</a></div>`;
   }
   function pick(c,fromTable){
     sel=c;
@@ -207,7 +207,15 @@ table.ref td.grd{max-width:16ch;overflow:hidden;text-overflow:ellipsis}
     const rest=week.filter(f=>f!==cover);
     const list=lg?rest:[...rest].sort((x,y)=>(BIG.includes(y.h.league)-BIG.includes(x.h.league))||(y.h.capacity||0)-(x.h.capacity||0)).slice(0,phone.matches?6:9).sort((x,y)=>x.t-y.t);
     const soon=week.every(f=>f.t-Date.now()<7*864e5);
-    $('#programme').innerHTML=FCW.coverHTML(D,cover)+FCW.fixturesHTML(D,list,lg?(L[lg].name+(soon?' this week':', coming up')):(soon?'This week’s fixtures':'Coming up'));
+    $('#programme').innerHTML=FCW.coverHTML(D,cover)+FCW.fixturesHTML(D,list,lg?(L[lg].name+(soon?' this week':', coming up')):(soon?'This week’s fixtures':'Coming up'))+'<div id="results"></div>';
+    results();
+  }
+  // last week's results, read once; the biggest grounds first on the contents, every match on a league
+  async function results(){
+    const R=await FCW.loadResults(D);const el=$('#results');if(!el)return;
+    const all=lg?R.list.filter(r=>r.h.league===lg&&r.a.league===lg):R.list;
+    const list=lg?all:[...all].sort((x,y)=>(BIG.includes(y.h.league)-BIG.includes(x.h.league))||(y.h.capacity||0)-(x.h.capacity||0)).slice(0,phone.matches?6:9).sort((x,y)=>y.t-x.t);
+    el.outerHTML=FCW.resultsHTML(D,list,lg?L[lg].name+', last results':'Last week’s results');
   }
   function render(){lg=route();drawChips();programme();lg?league(lg):contents()}
   addEventListener('hashchange',()=>{sort={k:'rank',dir:1};render();scrollTo({top:0,behavior:still?'auto':'smooth'})});
@@ -219,7 +227,7 @@ table.ref td.grd{max-width:16ch;overflow:hidden;text-overflow:ellipsis}
   if(window.maplibregl){
     await FCW.loadCrests(D.clubs);
     map=FCW.makeMap('map',{clubs:D.clubs,center:[8,50],zoom:3,scale:.9,labelsFrom:10,scaleBar:false,cooperative:phone.matches,
-      onClick:id=>{const c=D.byId[id];if(!lg||c.league!==lg||phone.matches){location.href='/club/#c'+id;return}pick(c,false)},
+      onClick:id=>{const c=D.byId[id];if(!lg||c.league!==lg||phone.matches){location.href=FCW.clubURL(c);return}pick(c,false)},
       onReady:()=>{FCW.dimLeague(map,lg||'all');if(lg&&sel)map.select(sel.espn_id)}});
     map.once('load',()=>{const k=lg;fitTo(k?clubsIn(k).filter(c=>c.lon>-11||FCW.region(D,k)!=='eu'):D.clubs.filter(c=>FCW.region(D,c.league)==='eu'&&c.lon>-11))});
   }

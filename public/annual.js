@@ -41,6 +41,12 @@ FCW.load=async function(extra=[]){
   return D;
 };
 FCW.crest=c=>'/img/crests/'+c.espn_id+'.png';
+// every club and nation has its own page (built by scripts/build_pages.py); the hash form is only a fallback
+FCW.clubURL=c=>c.slug?'/club/'+c.slug+'/':'/club/#c'+c.espn_id;
+FCW.nationURL=n=>n.slug?'/nation/'+n.slug+'/':'/nation/#'+n.id;
+// a player is addressed by club and name: /player/#c<club espn_id>-<name slug>
+FCW.pslug=s=>String(s||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+FCW.playerURL=(c,p)=>'/player/#c'+c.espn_id+'-'+FCW.pslug(p.name);
 FCW.rankOf=(D,c)=>(D.live.standings[c.league]||[]).find(r=>r.id===c.espn_id)||null;
 FCW.teamLive=(D,c)=>D.live.teams[c.espn_id]||{competitions:[],next:null};
 FCW.shortComp=n=>String(n||'').replace('Mexican Liga BBVA MX','Liga MX').replace('Brazilian Serie A','Brasileirão').replace('Argentine Liga Profesional de Fútbol','Liga Profesional').replace('German 2. Bundesliga','2. Bundesliga').replace('Austrian ','').replace('Greek ','').replace('Norwegian ','').replace('Dutch ','').replace('Belgian ','').replace('Mexican ','').replace('Brazilian ','').replace('Argentine ','').replace('CONMEBOL ','').replace('English League Championship','Championship').replace('Turkish Super Lig','Süper Lig').replace('Turkish Cup','Türkiye Kupası').replace('Turkish ','').replace('Danish ','').replace('Portuguese ','').replace('CONCACAF ','').replace('Scottish ','').replace('Swedish ','').replace('League of Ireland ','LOI ').replace('English ','').replace('Spanish ','').replace('Italian ','').replace('German ','').replace('French ','').replace('LALIGA','La Liga').replace('UEFA ','').replace('German Cup','DFB-Pokal');
@@ -71,7 +77,7 @@ FCW.refreshTeam=async function(D,id){
   const comps=[];let next=null;
   (s.events||[]).forEach(ev=>{const lg=ev.league&&ev.league.name;if(lg&&!comps.includes(lg))comps.push(lg);const c=ev.competitions[0];
     if(!next&&c.status.type.state==='pre'){const h=c.competitors.find(x=>x.homeAway==='home'),a=c.competitors.find(x=>x.homeAway==='away');next={date:ev.date,home:h.team.displayName,away:a.team.displayName,home_id:h.team.id,away_id:a.team.id,comp:lg,venue:c.venue&&c.venue.fullName}}});
-  D.live.teams[id]={competitions:comps,next};
+  D.live.teams[id]={...(D.live.teams[id]||{}),competitions:comps,next};   // keeps the snapshot's last results
 };
 FCW.refreshRoster=async function(D,c){
   if(D.L[c.league].static)return null;
@@ -121,7 +127,7 @@ FCW.nextHTML=function(D,c){
 FCW.photoHTML=c=>c.has_photo?`<figure class="photo"><img src="/img/grounds/${c.espn_id}.jpg" alt="${esc(c.stadium)}" loading="lazy"><figcaption>${esc(c.stadium)}${c.stadium_credit?` · <a href="${esc(c.stadium_credit)}" target="_blank" rel="noopener">photo · Wikimedia</a>`:''}</figcaption></figure>`:'';
 FCW.headHTML=(D,c,tag='h2')=>`<div class="head"><img src="${FCW.crest(c)}" alt=""><div><${tag}>${esc(c.name)}</${tag}><div class="sub">${esc(D.L[c.league].name)} · Est. ${c.founded??'—'} · ${esc(c.city)}</div></div></div>`;
 FCW.nearHTML=(D,c,asLinks)=>`<ul class="near">${FCW.nearest(D,c).map(([km,d])=>asLinks
-  ?`<li><a href="/club/#c${d.espn_id}"><img src="${FCW.crest(d)}" alt=""><span>${esc(d.stadium)} · ${esc(d.name)}</span><b>${FCW.km(km)} km</b></a></li>`
+  ?`<li><a href="${FCW.clubURL(d)}"><img src="${FCW.crest(d)}" alt=""><span>${esc(d.stadium)} · ${esc(d.name)}</span><b>${FCW.km(km)} km</b></a></li>`
   :`<li><button type="button" data-id="${d.espn_id}"><img src="${FCW.crest(d)}" alt=""><span>${esc(d.stadium)} · ${esc(d.name)}</span><b>${FCW.km(km)} km</b></button></li>`).join('')}</ul>`;
 
 // ---------- matchday programme: upcoming fixtures, a cover for the biggest, a grid for the rest ----------
@@ -156,10 +162,10 @@ FCW.coverHTML=function(D,f){
   return `<section class="cover${h.has_photo?'':' bare'}" aria-label="Featured match">
     ${h.has_photo?`<img class="ph" src="/img/grounds/${h.espn_id}.jpg" alt="">`:''}
     <div class="cv wrap">
-      <a class="cc" href="/club/#c${h.espn_id}"><img src="${FCW.crest(h)}" alt="${esc(h.name)}"></a>
-      <div class="ct"><h2><a href="/club/#c${h.espn_id}">${esc(h.name)}</a> v <a href="/club/#c${a.espn_id}">${esc(a.name)}</a></h2>
+      <a class="cc" href="${FCW.clubURL(h)}"><img src="${FCW.crest(h)}" alt="${esc(h.name)}"></a>
+      <div class="ct"><h2><a href="${FCW.clubURL(h)}">${esc(h.name)}</a> v <a href="${FCW.clubURL(a)}">${esc(a.name)}</a></h2>
         <p>${esc(FCW.longDate(f.date))} · ${esc(f.venue||h.stadium)}${h.capacity?', '+fmt(h.capacity):''} · ${esc(comp)}</p></div>
-      <a class="cc" href="/club/#c${a.espn_id}"><img src="${FCW.crest(a)}" alt="${esc(a.name)}"></a>
+      <a class="cc" href="${FCW.clubURL(a)}"><img src="${FCW.crest(a)}" alt="${esc(a.name)}"></a>
     </div>
     ${h.has_photo&&h.stadium_credit?`<a class="credit" href="${esc(h.stadium_credit)}" target="_blank" rel="noopener">${esc(h.stadium)} · Wikimedia</a>`:''}
   </section>`;
@@ -176,12 +182,59 @@ FCW.fixturesHTML=function(D,list,title){
   if(!list.length)return '';
   const day=t=>new Date(t).toLocaleString('en-GB',{weekday:'short'}),tm=t=>new Date(t).toLocaleString('en-GB',{hour:'2-digit',minute:'2-digit'});
   return `<section class="fixtures wrap" aria-label="${esc(title)}"><h2 class="big">${esc(title)}</h2><ul>
-    ${list.map(f=>`<li><a href="/club/#c${f.h.espn_id}"><img src="${FCW.crest(f.h)}" alt=""><span class="hn">${esc(f.h.name)}</span><time datetime="${esc(f.date)}"><b>${day(f.t)}</b>${tm(f.t)}</time><span class="an">${esc(f.a.name)}</span><img src="${FCW.crest(f.a)}" alt=""></a></li>`).join('')}
+    ${list.map(f=>`<li><a href="${FCW.clubURL(f.h)}"><img src="${FCW.crest(f.h)}" alt=""><span class="hn">${esc(f.h.name)}</span><time datetime="${esc(f.date)}"><b>${day(f.t)}</b>${tm(f.t)}</time><span class="an">${esc(f.a.name)}</span><img src="${FCW.crest(f.a)}" alt=""></a></li>`).join('')}
   </ul></section>`;
 };
 
+// ---------- results: the past week (results.json) and each club's last five (snapshot `last`) ----------
+FCW.loadResults=async function(D){
+  if(D.rs)return D.rs;
+  let f={results:[]};try{f=await (await fetch('/data/results.json',{cache:'no-cache'})).json()}catch(e){}
+  const list=[];
+  for(const x of f.results||[]){const h=D.byId[x.home_id],a=D.byId[x.away_id];if(!h||!a)continue;list.push({...x,t:new Date(x.date).getTime(),h,a})}
+  list.sort((x,y)=>y.t-x.t);
+  D.rs={generated:f.generated,days:f.days,list};
+  return D.rs;
+};
+FCW.resultsHTML=function(D,list,title){
+  if(!list.length)return '';
+  const day=t=>new Date(t).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+  return `<section class="fixtures results wrap" aria-label="${esc(title)}"><h2 class="big">${esc(title)}</h2><ul>
+    ${list.map(f=>`<li><a href="${FCW.clubURL(f.h)}"><img src="${FCW.crest(f.h)}" alt=""><span class="hn${f.hs>f.as?' w':''}">${esc(f.h.name)}</span><time datetime="${esc(f.date)}" title="${esc(FCW.shortComp(f.comp||''))}"><b>${f.hs}–${f.as}${f.pens?'<small>p</small>':''}</b>${day(f.t)}</time><span class="an${f.as>f.hs?' w':''}">${esc(f.a.name)}</span><img src="${FCW.crest(f.a)}" alt=""></a></li>`).join('')}
+  </ul></section>`;
+};
+// W/D/L pills, oldest on the left, each naming the match on hover and linking to the opponent
+FCW.formHTML=function(D,c){
+  const last=(FCW.teamLive(D,c).last||[]);
+  if(!last.length)return '';
+  const pill=r=>{const home=r.home_id===c.espn_id,opp=D.byId[home?r.away_id:r.home_id],t=`${esc(r.home)} ${r.hs}–${r.as} ${esc(r.away)} · ${esc(FCW.shortComp(r.comp||''))} · ${esc(new Date(r.date).toLocaleDateString('en-GB',{day:'numeric',month:'short'}))}`;
+    const inner=`<b class="${r.r}">${r.r}</b><span>${home?'v':'at'} ${esc(opp?opp.name:(home?r.away:r.home))} ${home?r.hs+'–'+r.as:r.as+'–'+r.hs}</span>`;
+    return opp?`<a href="${FCW.clubURL(opp)}" title="${t}">${inner}</a>`:`<span title="${t}">${inner}</span>`};
+  return `<div class="form" aria-label="Last ${last.length} results, oldest first">${[...last].reverse().map(pill).join('')}</div>`;
+};
+// a league with no club waiting for a match is between seasons: the table shown is the final one
+FCW.seasonOver=function(D,k){
+  const rows=D.live.standings[k]||[];
+  return rows.length>0&&rows.every(r=>!(D.live.teams[r.id]||{}).next)&&rows.some(r=>parseInt(r.p)>0);
+};
+FCW.asOf=function(D){
+  const d=new Date(D.live.at);
+  return (D.live.mode==='live'?'Live from ESPN, ':'Daily snapshot, ')+d.toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+};
+// share the page (the system sheet where there is one, the clipboard otherwise) and remember the last club seen
+FCW.shareButton=function(title){
+  const b=document.createElement('button');b.type='button';b.className='share';b.textContent='Share';
+  b.onclick=async()=>{const data={title,url:location.href};
+    try{if(navigator.share){await navigator.share(data);return}}catch(e){if(e&&e.name==='AbortError')return}
+    try{await navigator.clipboard.writeText(location.href);b.textContent='Link copied';setTimeout(()=>b.textContent='Share',1800)}catch(e){prompt('Copy this link',location.href)}};
+  return b;
+};
+FCW.lastClub=function(id){
+  try{const prev=localStorage.getItem('fcw-last-club');if(id!=null)localStorage.setItem('fcw-last-club',String(id));return prev}catch(e){return null}
+};
+
 // ---------- search: clubs, grounds, cities, managers ----------
-FCW.attachSearch=function(D,input,list,href=c=>'/club/#c'+c.espn_id,onPick){
+FCW.attachSearch=function(D,input,list,href=c=>FCW.clubURL(c),onPick){
   input.addEventListener('input',()=>{const t=input.value.trim().toLowerCase();if(!t){list.hidden=true;return}
     const hits=D.clubs.filter(c=>[c.name,c.stadium,c.city,c.manager,c.captain].some(x=>String(x||'').toLowerCase().includes(t))).slice(0,8);
     list.innerHTML=hits.length?hits.map(c=>`<li><a href="${href(c)}" data-id="${c.espn_id}"><img src="${FCW.crest(c)}" alt="">${esc(c.name)}<small>${esc(c.stadium)}</small></a></li>`).join(''):'<li class="none">No club, ground or city matches that.</li>';
@@ -320,7 +373,7 @@ FCW.nationFactsHTML=function(D,n){
 FCW.nationNextHTML=function(D,n){
   const x=FCW.nationLive(D,n).next;
   if(!x)return `<div class="next"><b>No fixture scheduled</b></div>`;
-  const nm=(id,name)=>{const t=D.byEspn[id];return t?`<a href="/nation/#${t.id}">${esc(t.name)}</a>`:esc(name)};
+  const nm=(id,name)=>{const t=D.byEspn[id];return t?`<a href="${FCW.nationURL(t)}">${esc(t.name)}</a>`:esc(name)};
   return `<div class="next"><b>${nm(x.home_id,x.home)} v ${nm(x.away_id,x.away)}</b><span>${esc(FCW.fmtDate(x.date))}${x.venue?' · '+esc(x.venue):''}${x.comp?' · '+esc(FCW.shortComp(x.comp)):''}</span></div>`;
 };
 FCW.nationHeadHTML=(D,n,tag='h2')=>`<div class="head nat">${FCW.nmarks(n)}<div><${tag}>${esc(n.name)}</${tag}><div class="sub">${esc(FCW.confName(n.conf))}${n.rank?' · FIFA ranking '+FCW.ord(n.rank):''}${n.nickname?' · '+esc(n.nickname):''}</div></div></div>`;
@@ -355,13 +408,13 @@ FCW.nationFixturesHTML=function(D,list,title){
   if(!list.length)return '';
   const day=t=>new Date(t).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short'}),tm=t=>new Date(t).toLocaleString('en-GB',{hour:'2-digit',minute:'2-digit'});
   return `<section class="fixtures nat wrap" aria-label="${esc(title)}"><h2 class="big">${esc(title)}</h2><ul>
-    ${list.map(f=>`<li><a href="/nation/#${f.h.id}"><span class="mk">${FCW.nmarks(f.h)}</span><span class="hn">${esc(f.h.name)}</span><time datetime="${esc(f.date)}" title="${esc(FCW.shortComp(f.comp||''))}"><b>${day(f.t)}</b>${tm(f.t)}</time><span class="an">${esc(f.a.name)}</span><span class="mk rev">${FCW.nmarks(f.a)}</span></a></li>`).join('')}
+    ${list.map(f=>`<li><a href="${FCW.nationURL(f.h)}"><span class="mk">${FCW.nmarks(f.h)}</span><span class="hn">${esc(f.h.name)}</span><time datetime="${esc(f.date)}" title="${esc(FCW.shortComp(f.comp||''))}"><b>${day(f.t)}</b>${tm(f.t)}</time><span class="an">${esc(f.a.name)}</span><span class="mk rev">${FCW.nmarks(f.a)}</span></a></li>`).join('')}
   </ul></section>`;
 };
 FCW.attachNationSearch=function(D,input,list,onPick){
   input.addEventListener('input',()=>{const t=input.value.trim().toLowerCase();if(!t){list.hidden=true;return}
     const hits=D.nations.filter(n=>[n.name,n.code,n.nickname,n.coach,n.captain,n.stadium].some(x=>String(x||'').toLowerCase().includes(t))).slice(0,8);
-    list.innerHTML=hits.length?hits.map(n=>`<li><a href="/nation/#${n.id}" data-id="${n.id}"><img src="${FCW.flag(n)}" alt="">${esc(n.name)}<small>${n.rank?FCW.ord(n.rank):''} · ${esc(n.conf)}</small></a></li>`).join(''):'<li class="none">No nation matches that.</li>';
+    list.innerHTML=hits.length?hits.map(n=>`<li><a href="${FCW.nationURL(n)}" data-id="${n.id}"><img src="${FCW.flag(n)}" alt="">${esc(n.name)}<small>${n.rank?FCW.ord(n.rank):''} · ${esc(n.conf)}</small></a></li>`).join(''):'<li class="none">No nation matches that.</li>';
     list.hidden=false;
     if(onPick)list.querySelectorAll('a').forEach(a=>a.onclick=e=>{e.preventDefault();list.hidden=true;input.value='';onPick(D.byId[a.dataset.id])});});
   input.addEventListener('keydown',e=>{if(e.key==='Escape'){list.hidden=true;input.value=''}});
@@ -528,8 +581,8 @@ FCW.installJump=function(){
   const input=box.querySelector('input'),list=box.querySelector('ul');
   let data=null,loading=null,sel=-1;
   const load=()=>loading||(loading=Promise.all([fetch('/data/clubs.json').then(r=>r.json()),fetch('/data/nations.json').then(r=>r.json()).catch(()=>({nations:[]}))])
-    .then(([C,N])=>{data=[...C.clubs.map(c=>({t:'c',id:c.espn_id,name:c.name,sub:(C.leagues[c.league]||{}).name||'',extra:[c.city,c.stadium],img:FCW.crest(c),href:'/club/#c'+c.espn_id})),
-      ...(N.nations||[]).map(n=>({t:'n',id:n.id,name:n.name,sub:'National team · '+(n.conf||''),extra:[n.code,n.nickname],img:'/img/flags/'+n.id+'.png',href:'/nation/#'+n.id}))]}));
+    .then(([C,N])=>{data=[...C.clubs.map(c=>({t:'c',id:c.espn_id,name:c.name,sub:(C.leagues[c.league]||{}).name||'',extra:[c.city,c.stadium],img:FCW.crest(c),href:FCW.clubURL(c)})),
+      ...(N.nations||[]).map(n=>({t:'n',id:n.id,name:n.name,sub:'National team · '+(n.conf||''),extra:[n.code,n.nickname],img:'/img/flags/'+n.id+'.png',href:FCW.nationURL(n)}))]}));
   const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
   function hits(t){
     const q=norm(t);if(!q||!data)return [];

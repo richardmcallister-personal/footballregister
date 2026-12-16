@@ -27,7 +27,7 @@ for j in jobs:
     if not os.path.exists(f'public/img/crests/{cid}.png'):
         b=get(j['crest'])
         if b: im=Image.open(io.BytesIO(b)).convert('RGBA'); im.thumbnail((96,96)); im.save(f'public/img/crests/{cid}.png',optimize=True)
-    if j.get('img') and not os.path.exists(f'public/img/grounds/{cid}.jpg') and re.search(r'\.(jpe?g|png)$',j['img'].split('?')[0],re.I) and not re.search(r'logo|crest|badge|emblem',j['img'],re.I):
+    if j.get('img') and not os.path.exists(f'public/img/grounds/{cid}.jpg') and re.search(r'\.(jpe?g|png|webp)$',j['img'].split('?')[0],re.I) and not re.search(r'logo|crest|badge|emblem',j['img'],re.I):
         u=j['img'].split('?')[0]; m=re.match(r'(https://upload\.wikimedia\.org/wikipedia/\w+)/(\w/\w\w)/(.+)$',u)
         if m: u=f"{m.group(1)}/thumb/{m.group(2)}/{m.group(3)}/1280px-{m.group(3)}"+('.jpg' if m.group(3).lower().endswith('.png') else '')
         b=get(u) or get(j['img'])
@@ -37,5 +37,5 @@ for j in jobs:
                 if im.size[0]>=400: crop(im).save(f'public/img/grounds/{cid}.jpg',quality=68,optimize=True,progressive=True); credits[cid]='https://commons.wikimedia.org/wiki/File:'+j['image'].replace(' ','_')
             except Exception as e: print('bad image',cid,e)
         time.sleep(1.5)
-json.dump(credits,open('_tmp/l3_credits.json','w'))
+json.dump(credits,open(sys.argv[2] if len(sys.argv)>2 else '_tmp/l3_credits.json','w'))
 print('crests',sum(os.path.exists(f"public/img/crests/{j['id']}.png") for j in jobs),'photos',len(credits),'of',len(jobs))

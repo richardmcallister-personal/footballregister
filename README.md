@@ -14,18 +14,24 @@ public/            the site — deploy this folder as-is
                    MapLibre doesn't load. Libraries from cdnjs, no API keys.
   data/clubs.json  static club data, links, coordinates
   data/snapshot.json  standings, next fixtures, competitions (refreshed daily)
-  data/rosters.json   squads (refreshed daily)
+  data/rosters/<espn_id>.json  one club's squad, with ESPN athlete ids (refreshed daily)
+  data/results.json   every result in the register from the past 8 days (refreshed daily); each club's
+                      last five are in snapshot.json as teams[id].last
   data/flags.json     nationality → flag emoji
   data/nations.json   211 national teams: ranking, honours, coach, captain, records, ground, coordinates
   data/nations_live.json  national next matches/competitions + FIFA ranking (refreshed daily)
   data/nation_squads.json latest squads from Wikipedia, with club_id links into the club register
-  data/h2h.json       head-to-head among FIFA members [P,W,D,L,GF,GA,last date,last score,tournament]
+  data/h2h/<nation id>.json  one nation's head-to-head v every FIFA member [P,W,D,L,GF,GA,last date,last score,tournament]
   data/europe/<espn_id>.json  a club's continental record: ties by season, opponents, connected grounds
   data/worldcup2026.json  groups, bracket and results of the 2026 World Cup
   data/fixtures.json  every upcoming home fixture in the register (45 days), each with the time it
                       was last read from ESPN and, where ESPN has one, a resale listing; used by
                       near/ (refreshed daily)
-  nations/ nation/ worldcup/  the national-team pages (#uefa…, #n<espn_id>)
+  club/<slug>/ nation/<slug>/  one pre-rendered page per club and nation (scripts/build_pages.py; club/ and
+                   nation/ are the templates and forward the old #c<id> / #n<id> links)
+  player/          a player: club, position, number, nationality and the national squad (#c<club id>-<name>)
+  nations/ worldcup/  the national-team pages (#uefa…)
+  sitemap.xml      every page, written by scripts/build_pages.py
   near/            a match near me: a city or your location, a weekend, every club at home within
                    25/50/100 km, with kickoff in the ground's own time zone (#<city-country>) and a
                    link to the club's ticket page where we hold one

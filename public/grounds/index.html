@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Literata:opsz,wght@7..72,400;7..72,600&family=Public+Sans:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/5.6.0/maplibre-gl.css">
-<link rel="stylesheet" href="/annual.css?v=9">
+<link rel="stylesheet" href="/annual.css?v=10">
 <script>try{const t=localStorage.getItem('ecr-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 main .wrap{display:grid;grid-template-columns:minmax(0,1fr) clamp(260px,42%,400px);gap:28px;padding-block:20px 40px}
@@ -20,6 +20,11 @@ main .wrap{display:grid;grid-template-columns:minmax(0,1fr) clamp(260px,42%,400p
 .hint{position:absolute;left:10px;top:10px;background:var(--paper);border:1px solid var(--border);padding:6px 10px;font-size:12.5px;color:var(--mute);pointer-events:none}
 aside{min-width:0}
 .entry{margin-top:18px}
+.alist{margin-top:10px}.alist summary{cursor:pointer;font:700 13.5px var(--ui);min-height:40px;display:flex;align-items:center}
+.alist ul{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:2px 16px;max-height:50vh;overflow:auto}
+.alist button{all:unset;cursor:pointer;display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 10px;align-items:center;width:100%;box-sizing:border-box;min-height:44px;padding:4px 0;border-bottom:1px solid var(--rule);font:600 14px var(--ui);color:var(--ink)}
+.alist button:hover span{text-decoration:underline}.alist button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.alist img{width:28px;height:28px;object-fit:contain;grid-row:span 2}.alist small{font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* map beside the list whenever the viewport is at least 600px wide and 500px tall */
 @media (max-width:599px),(max-height:499px){main .wrap{grid-template-columns:1fr}.plate{height:clamp(380px,62vh,580px)}}
 </style>
@@ -41,6 +46,7 @@ aside{min-width:0}
     <div class="map" id="map" role="region" aria-label="Map of grounds with club crests and national flags as markers"></div>
     <div class="hint" id="hint">Drag to move · scroll or pinch to zoom · tap a crest</div>
   </section>
+  <details class="alist"><summary>The grounds on this map as a list</summary><div id="alist"></div></details>
   <aside>
     <div class="search"><label for="q" class="sr">Find a club, nation, ground or city</label>
       <input id="q" type="search" placeholder="Find a club, nation, ground or city" autocomplete="off">
@@ -53,7 +59,7 @@ aside{min-width:0}
   <p><b>Sources.</b> Ground locations and capacities from Wikipedia club and stadium pages; national stadia as recorded on each nation's Wikipedia article. Next matches from ESPN's public feed when it can be reached, otherwise the daily snapshot. Stadium photographs from Wikimedia Commons, credited on each photo; crests are the property of the clubs and associations. Map tiles from OpenFreeMap, data © OpenStreetMap contributors.</p>
 </div></footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/5.6.0/maplibre-gl.js"></script>
-<script src="/annual.js?v=10"></script>
+<script src="/annual.js?v=11"></script>
 <script>
 (async function(){
   const $=s=>document.querySelector(s),esc=FCW.esc;
@@ -68,7 +74,17 @@ aside{min-width:0}
   const inRegion=c=>region==='na'?NA(c):!NA(c);
   const isNation=x=>x&&/^n\d/.test(String(x.id||''));
 
+  // the same markers as a list, for keyboards and screen readers (the map's crests are not focusable)
+  function drawList(){
+    const el=$('#alist');if(!el)return;
+    const rows=region==='nt'?nations.filter(n=>league==='all'||n.conf===league).map(n=>({id:n.id,name:n.name,sub:n.stadium||'national side',img:FCW.flag(n),x:n}))
+      :clubs.filter(c=>inRegion(c)&&(league==='all'||c.league===league)).map(c=>({id:c.espn_id,name:c.name,sub:(c.stadium||'')+(c.city?', '+c.city:''),img:FCW.crest(c),x:c}));
+    rows.sort((a,b)=>a.name.localeCompare(b.name));
+    el.innerHTML=`<p class="note">${rows.length} ${region==='nt'?'national stadia':'grounds'}. Select one to show it on the map and read its entry.</p><ul>${rows.map(r=>`<li><button type="button" data-id="${esc(r.id)}"><img src="${r.img}" alt="" loading="lazy"><span>${esc(r.name)}</span><small>${esc(r.sub)}</small></button></li>`).join('')}</ul>`;
+    el.querySelectorAll('button').forEach(b=>b.onclick=()=>select(region==='nt'?ND.byId[b.dataset.id]:byId[b.dataset.id],true));
+  }
   function drawChips(){
+    drawList();
     const chips=$('#chips');chips.innerHTML='';
     if(region==='nt'){
       ['all',...FCW.CONFS.map(c=>c[0])].forEach(k=>{
@@ -120,7 +136,7 @@ aside{min-width:0}
         <p class="honours"><b>Honours</b> ${FCW.nationHonours(c)}</p>
         ${FCW.nationFactsHTML(ND,c)}
         <h2 class="sec">Next match</h2>${FCW.nationNextHTML(ND,c)}
-        <div class="btns"><a class="pri" href="/nation/#${c.id}">Open nation page</a><button type="button" id="zoomHere">${c.pin==='stadium'?'Zoom to the ground':'Zoom in'}</button></div></article>`;
+        <div class="btns"><a class="pri" href="${FCW.nationURL(c)}">Open nation page</a><button type="button" id="zoomHere">${c.pin==='stadium'?'Zoom to the ground':'Zoom in'}</button></div></article>`;
       $('#zoomHere').onclick=()=>map.flyTo({center:[c.lon,c.lat],zoom:c.pin==='stadium'?15.5:6,duration:still?0:1200});
       try{history.replaceState(null,'','#'+c.id)}catch(e){}
       if(fly)map.flyTo({center:[c.lon,c.lat],zoom:Math.max(map.getZoom(),c.pin==='stadium'?11:5),duration:still?0:1000});
@@ -135,7 +151,7 @@ aside{min-width:0}
       ${FCW.factsHTML(D,c)}
       <h2 class="sec">Next match</h2>${FCW.nextHTML(D,c)}
       <h2 class="sec">Nearest grounds</h2>${FCW.nearHTML(D,c,false)}
-      <div class="btns"><a class="pri" href="/club/#c${c.espn_id}">Open club page</a><button type="button" id="zoomHere">Zoom to the ground</button>${c.website?`<a href="${esc(c.website)}" target="_blank" rel="noopener">Club website</a>`:''}</div></article>`;
+      <div class="btns"><a class="pri" href="${FCW.clubURL(c)}">Open club page</a><button type="button" id="zoomHere">Zoom to the ground</button>${c.website?`<a href="${esc(c.website)}" target="_blank" rel="noopener">Club website</a>`:''}</div></article>`;
     $('#entry').querySelectorAll('.near button').forEach(b=>b.onclick=()=>select(byId[b.dataset.id],true));
     $('#zoomHere').onclick=()=>map.flyTo({center:[c.lon,c.lat],zoom:15.5,duration:still?0:1200});
     try{history.replaceState(null,'','#c'+c.espn_id)}catch(e){}

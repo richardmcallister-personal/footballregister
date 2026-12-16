@@ -1,8 +1,8 @@
 # footballclub.wiki
 
 Static site: 494 clubs across twenty-seven leagues in Europe and the Americas, plus all 211 FIFA national teams.
-Pages: Leagues (`index.html`), Club (`club/`, `#c<espn_id>`), Grounds (`grounds/`), Nations (`nations/`, `#uefa` etc.),
-Nation (`nation/`, `#n<espn_id>`), World Cup 2026 (`worldcup/`), A match near me (`near/`, `#<city-country>`) and Compare (`compare/`, `#c<id>-c<id>`),
+Pages: Leagues (`index.html`), Club (`club/<slug>/`, one pre-rendered page per club), Grounds (`grounds/`), Nations (`nations/`, `#uefa` etc.),
+Nation (`nation/<slug>/`, one per nation), Player (`player/`, `#c<club espn_id>-<name-slug>`), World Cup 2026 (`worldcup/`), A match near me (`near/`, `#<city-country>`) and Compare (`compare/`, `#c<id>-c<id>`),
 sharing `annual.css` and `annual.js` (theme, data, live ESPN layer, maps, nation helpers, the near-me search,
 the site footer and the masthead jump box — `FCW.installJump` adds the club/nation search to every page's header, so new pages need no markup for it; `/` focuses it).
 See README.md for the file layout and data model. This file covers how the site is run and how to work on it.
@@ -14,6 +14,23 @@ See README.md for the file layout and data model. This file covers how the site 
 - Design assets are **not** in the repo and currently sit in `~/Downloads`: `footballclub-wiki-logo/`
   (logo marks and lockups, light/dark, SVG + PNG) and the earlier single-file drafts
   `european-club-register_*.html`. Copy an asset into `public/` before referencing it.
+
+## Club and nation pages (pre-rendered)
+
+- Every club and nation has its own address: `/club/<slug>/` and `/nation/<slug>/`. The slug lives in
+  `clubs.json` / `nations.json` (`slug`), set once by `scripts/build_pages.py` and never changed by it, so
+  a renamed club keeps its address. The old `/club/#c<id>` and `/nation/#n<id>` links still work:
+  `public/club/index.html` and `public/nation/index.html` are the templates, and when opened with a hash
+  they `location.replace` to the slug page; with no or an unknown id they show a "Which club?" / "No club
+  with that id" state.
+- `python3 scripts/build_pages.py` fills each template's `<!--meta-->`, `<!--cover-->`, `<!--main-->` and
+  `<!--page-->` blocks (title, description, canonical, Open Graph, JSON-LD `SportsTeam`, the cover and a
+  static facts summary for crawlers and link previews, and `window.FCW_PAGE`) and writes
+  `public/sitemap.xml` (711 URLs). **Run it after editing either template, `clubs.json` or `nations.json`**,
+  and commit the generated folders. It reports stale folders (a removed or renamed club) but does not delete them.
+- Links to clubs and nations go through `FCW.clubURL(c)` / `FCW.nationURL(n)`; never build `/club/#c…` by hand.
+  Players: `FCW.playerURL(club, player)` → `/player/#c<club id>-<name slug>`; the player page reads the club's
+  roster file and matches the nation's latest squad by name.
 
 ## Hosting and deploys
 
@@ -30,9 +47,14 @@ See README.md for the file layout and data model. This file covers how the site 
 ## Daily data refresh
 
 - `.github/workflows/refresh.yml` runs `scripts/refresh.py` at 04:15 UTC (and on manual dispatch),
-  then commits `public/data/snapshot.json`, `public/data/rosters.json`, `public/data/fixtures.json` and
-  `public/data/nations_live.json` as `footballclub-bot`.
+  then commits `public/data/snapshot.json`, `public/data/rosters/` (one file per club, with ESPN athlete
+  ids), `public/data/results.json`, `public/data/fixtures.json` and `public/data/nations_live.json` as `footballclub-bot`.
   Repo Settings → Actions → Workflow permissions is "Read and write" so this push works.
+- Results: `results.json` is every result in the register from the past 8 days (home and away clubs both in the
+  register), read from each club's ESPN schedule of played matches; `snapshot.json` carries each club's last five
+  as `teams[id].last` (`r` = W/D/L from that club's side). The Leagues page shows last week's results under the
+  fixtures and the club page a form strip; `FCW.seasonOver(D, league)` (no club in the league waiting for a match)
+  marks a table "Season complete".
 - `fixtures.json` is every upcoming **home** fixture in the register for the next 45 days, read from the home
   club only so each match appears once with a ground we can place, and stamped with the time it was read
   (`checked`). `python3 scripts/refresh.py fixtures` rebuilds just that file. Each club carries an IANA `tz`
@@ -58,8 +80,9 @@ See README.md for the file layout and data model. This file covers how the site 
   pages (`register_only`). Static research; rerun the three scripts to rebuild after a fetch.
 - National-team facts (`nations.json`: honours, coach, captain, records, grounds, coordinates), squads
   (`nation_squads.json`, latest call-up from Wikipedia with `club_id` where the club is in the register),
-  `h2h.json` (all-time head-to-head among FIFA members, computed from the martj42 international results
-  dataset) and `worldcup2026.json` are static research files; rebuild them by hand when needed.
+  `h2h/<nation id>.json` (all-time head-to-head among FIFA members, computed from the martj42 international
+  results dataset, one file per nation — `scripts/split_h2h.py` splits a rebuilt all-nations file) and
+  `worldcup2026.json` are static research files; rebuild them by hand when needed.
 - League of Ireland isn't on ESPN. `refresh.py` reads its table from Wikipedia's
   `Template:<year> League of Ireland Premier Division table` (the sports-table params, current year then the one
   before) and each club's next match from TheSportsDB's free feed (`eventsnext.php`, key `123`, ids in
@@ -73,7 +96,8 @@ See README.md for the file layout and data model. This file covers how the site 
 
 - `public/manifest.webmanifest` + `public/icons/` and `public/apple-touch-icon.png` (from logo mark A),
   iOS home-screen tags in `index.html`, and `public/sw.js` for offline use.
-- `sw.js` caches the page, cdnjs libraries, Google Fonts CSS, `data/*.json` and all crests/ground photos.
+- `sw.js` caches the page shells, cdnjs libraries, Google Fonts CSS, the shared `data/*.json` files and all
+  crests/ground photos; per-club pages, rosters and head-to-head files are cached as they are visited.
   Page and data are network-first, images stale-while-revalidate; ESPN and map tiles aren't cached.
 - **Bump `VERSION` in `sw.js` whenever a library URL/version in `index.html` changes** (and update
   `LIB_URLS` to match), or installed copies keep the old library. Content edits need no bump.

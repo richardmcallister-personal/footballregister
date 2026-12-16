@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
-"""Refresh public/data/snapshot.json, rosters.json, fixtures.json and nations_live.json from ESPN's
-public soccer feed
-(and the FIFA ranking as kept on Wikipedia).
+"""Refresh public/data/snapshot.json, rosters/<espn_id>.json, results.json, fixtures.json and
+nations_live.json from ESPN's public soccer feed (and the FIFA ranking as kept on Wikipedia).
+
+Each club's squad is its own file (public/data/rosters/<espn_id>.json) so a club page fetches one
+squad, not all 494. snapshot.json carries each club's last five results (`last`) and results.json
+the register's results of the past eight days, both read from the ESPN schedule of played matches.
 
 Run daily by .github/workflows/refresh.yml. The League of Ireland is not carried by ESPN, so
 its table is read from the Wikipedia season table template and each club's next match from
@@ -16,6 +19,8 @@ BASE = "https://site.api.espn.com/apis"
 ESPN_LEAGUES = ["eng.1", "eng.2", "esp.1", "ita.1", "ger.1", "ger.2", "fra.1", "ned.1", "sco.1", "swe.1", "den.1", "por.1", "bel.1", "tur.1", "aut.1", "gre.1", "nor.1", "usa.1", "mex.1", "bra.1", "arg.1", "sco.2", "eng.3", "esp.2", "ita.2", "fra.2"]
 POS = {"Goalkeeper": "GK", "Defender": "DF", "Midfielder": "MF", "Forward": "FW", "Attacker": "FW"}
 FIXTURE_DAYS = 45   # how far ahead fixtures.json looks: enough weekends for "a match near me"
+RESULT_DAYS = 8     # how far back results.json looks: last weekend and the midweek before it
+LAST_N = 5          # results kept per club in snapshot.json (the form strip)
 
 
 def now_z():
@@ -68,6 +73,57 @@ def resale_link(comp):
                     if k.lower() not in ("wsuser", "utm_source", "utm_medium", "utm_campaign", "affiliate")]
             return urllib.parse.urlunsplit(clean._replace(query=urllib.parse.urlencode(kept)))
     return None
+
+
+def played(tid, sched):
+    """Completed matches from a club's ESPN schedule of played games (newest first), with scores."""
+    out = []
+    for ev in (sched or {}).get("events", []):
+        comp = ev["competitions"][0]
+        if comp["status"]["type"]["state"] != "post" or not comp["status"]["type"].get("completed", True):
+            continue
+        try:
+            home = next(x for x in comp["competitors"] if x["homeAway"] == "home")
+            away = next(x for x in comp["competitors"] if x["homeAway"] == "away")
+            sc = lambda x: int((x.get("score") or {}).get("displayValue") if isinstance(x.get("score"), dict) else x.get("score"))
+            hs, as_ = sc(home), sc(away)
+        except (StopIteration, TypeError, ValueError):
+            continue
+        row = {"id": ev.get("id"), "date": ev["date"], "home_id": home["team"]["id"], "away_id": away["team"]["id"],
+               "home": home["team"]["displayName"], "away": away["team"]["displayName"], "hs": hs, "as": as_,
+               "comp": (ev.get("league") or {}).get("name")}
+        if comp["status"]["type"].get("name") == "STATUS_FINAL_PEN" or "pen" in (comp["status"]["type"].get("detail") or "").lower():
+            row["pens"] = True
+        out.append(row)
+    out.sort(key=lambda r: r["date"], reverse=True)
+    return out
+
+
+def form(tid, rows):
+    """W/D/L from this club's side, newest first, for the last few results."""
+    out = []
+    for r in rows[:LAST_N]:
+        mine, theirs = (r["hs"], r["as"]) if r["home_id"] == tid else (r["as"], r["hs"])
+        out.append(dict(r, r="W" if mine > theirs else "L" if mine < theirs else "D"))
+    return out
+
+
+def write_results(res):
+    """results.json: the register's results of the past RESULT_DAYS days, each match once."""
+    floor = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=RESULT_DAYS)).strftime("%Y-%m-%dT%H:%MZ")
+    seen, rows = set(), []
+    for r in res:
+        if r["date"] < floor or r["id"] in seen:
+            continue
+        seen.add(r["id"]); rows.append(r)
+    rows.sort(key=lambda r: (r["date"], r["home"]), reverse=True)
+    json.dump({"generated": now_z(), "days": RESULT_DAYS, "results": rows}, open(PUB / "results.json", "w"), ensure_ascii=False)
+    print("results:", len(rows))
+
+
+def write_roster(tid, pl):
+    (PUB / "rosters").mkdir(exist_ok=True)
+    json.dump(pl, open(PUB / "rosters" / f"{tid}.json", "w"), ensure_ascii=False)
 
 
 def write_fixtures(fix):
@@ -282,11 +338,9 @@ def nations():
 def main():
     clubs = json.load(open(PUB / "clubs.json"))["clubs"]
     old_snap = json.load(open(PUB / "snapshot.json"))
-    old_rosters = json.load(open(PUB / "rosters.json"))
     snap = {"generated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "standings": dict(old_snap.get("standings", {})), "teams": dict(old_snap.get("teams", {}))}
-    rosters = dict(old_rosters)
-    fix = []
+    fix, res, rosters = [], [], 0
 
     for lg in ESPN_LEAGUES:
         d = get(f"{BASE}/v2/sports/soccer/{lg}/standings")
@@ -324,23 +378,27 @@ def main():
                            "home_id": home["team"]["id"], "away_id": away["team"]["id"], "comp": lg,
                            "venue": (comp.get("venue") or {}).get("fullName")}
             snap["teams"][tid] = {"competitions": comps, "next": nxt}
+        p = played(tid, get(f"{BASE}/site/v2/sports/soccer/all/teams/{tid}/schedule"))
+        if p:
+            res += p
+            snap["teams"].setdefault(tid, {"competitions": [], "next": None})["last"] = form(tid, p)
         r = get(f"{BASE}/site/v2/sports/soccer/{c['league']}/teams/{tid}/roster")
         if r and r.get("athletes"):
             pl = []
             for a in r["athletes"]:
                 m = re.search(r"/countries/500/([a-z]+)\.png", (a.get("flag") or {}).get("href", ""))
-                pl.append({"no": int(a["jersey"]) if str(a.get("jersey", "")).isdigit() else None,
+                pl.append({"id": a.get("id"), "no": int(a["jersey"]) if str(a.get("jersey", "")).isdigit() else None,
                            "name": a.get("displayName"), "pos": POS.get((a.get("position") or {}).get("name"), "—"),
                            "nat": a.get("citizenship"), "code": m.group(1) if m else None, "age": a.get("age")})
-            rosters[tid] = pl
+            write_roster(tid, pl); rosters += 1
         time.sleep(0.2)
 
     # League of Ireland: Wikipedia table + TheSportsDB next matches, static file as fallback
     irl(snap, fix, now_z())
     write_fixtures(fix)
+    write_results(res)
     json.dump(snap, open(PUB / "snapshot.json", "w"), ensure_ascii=False)
-    json.dump(rosters, open(PUB / "rosters.json", "w"), ensure_ascii=False)
-    print("refreshed", snap["generated"], "teams:", len(snap["teams"]), "rosters:", len(rosters))
+    print("refreshed", snap["generated"], "teams:", len(snap["teams"]), "rosters written:", rosters)
     nations()
 
 

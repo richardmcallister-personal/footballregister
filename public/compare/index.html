@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Literata:opsz,wght@7..72,400;7..72,600&family=Public+Sans:wght@400;600;800&display=swap">
-<link rel="stylesheet" href="/annual.css?v=9">
+<link rel="stylesheet" href="/annual.css?v=10">
 <script>try{const t=localStorage.getItem('ecr-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 /* Compare: two columns of the same facts, the better figure in each row marked. */
@@ -77,7 +77,7 @@ table.cmp .mute{color:var(--mute);font-size:14px}
   <div class="feed" id="feed"><i></i>Daily snapshot</div>
   <p><b>Sources.</b> Club facts from Wikipedia club and stadium pages and official club sites; positions from ESPN’s public feed or the daily snapshot; continental records and head-to-head from each club’s European-record tables on Wikipedia, as compiled for the “Across borders” section.</p>
 </div></footer>
-<script src="/annual.js?v=10"></script>
+<script src="/annual.js?v=11"></script>
 <script>
 (async function(){
   const $=s=>document.querySelector(s),esc=FCW.esc,fmt=FCW.fmt;
@@ -155,7 +155,7 @@ table.cmp .mute{color:var(--mute);font-size:14px}
       ${europeRows()}
       </tbody></table></div>
       ${h2h()}
-      <div class="btns row"><a href="/club/#c${A.espn_id}">Open ${esc(A.name)}</a><a href="/club/#c${B.espn_id}">Open ${esc(B.name)}</a><a class="pri" href="#c${B.espn_id}-c${A.espn_id}" id="swap">Swap sides</a></div>
+      <div class="btns row"><a href="${FCW.clubURL(A)}">Open ${esc(A.name)}</a><a href="${FCW.clubURL(B)}">Open ${esc(B.name)}</a><a class="pri" href="#c${B.espn_id}-c${A.espn_id}" id="swap">Swap sides</a></div>
       <p class="note">The green bar marks the higher figure (earlier founding, higher position). Honours as compiled in the register; continental figures from the “Across borders” tables.</p>`;
   }
   async function apply(){

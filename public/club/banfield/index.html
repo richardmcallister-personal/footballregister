@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Banfield · footballclub.wiki</title>
+<meta name="description" content="Banfield: Liga Profesional club from Banfield, founded 1896, home ground Estadio Florencio Sola (34,900), manager Pedro Troglio. Honours: League 1. League position, next match, squad and record across borders.">
+<link rel="canonical" href="https://footballclub.wiki/club/banfield/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="footballclub.wiki">
+<meta property="og:title" content="Banfield · footballclub.wiki"><meta property="og:description" content="Banfield: Liga Profesional club from Banfield, founded 1896, home ground Estadio Florencio Sola (34,900), manager Pedro Troglio. Honours: League 1. League position, next match, squad and record across borders.">
+<meta property="og:url" content="https://footballclub.wiki/club/banfield/"><meta property="og:image" content="https://footballclub.wiki/img/grounds/235.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SportsTeam", "name": "Banfield", "sport": "Soccer", "url": "https://footballclub.wiki/club/banfield/", "logo": "https://footballclub.wiki/img/crests/235.png", "memberOf": {"@type": "SportsOrganization", "name": "Liga Profesional"}, "foundingDate": "1896", "sameAs": ["https://clubabanfield.org"], "coach": {"@type": "Person", "name": "Pedro Troglio"}, "location": {"@type": "StadiumOrArena", "name": "Estadio Florencio Sola", "maximumAttendeeCapacity": 34900, "address": {"@type": "PostalAddress", "addressLocality": "Banfield", "addressCountry": "Argentina"}, "geo": {"@type": "GeoCoordinates", "latitude": -34.750847, "longitude": -58.387544}}}</script>
+<meta name="theme-color" content="#F8F6F1">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Literata:opsz,wght@7..72,400;7..72,600&family=Public+Sans:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/5.6.0/maplibre-gl.css">
+<link rel="stylesheet" href="/annual.css?v=10">
+<script>try{const t=localStorage.getItem('ecr-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+/* Club: one yearbook entry. Photo and record on the left; position, fixture and the ground's place on the right; squad below. */
+.crumb{display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap;padding-block:10px;font-size:14px}
+.crumb a{min-height:40px;display:inline-flex;align-items:center;font-weight:600}
+.crumb .search{flex:0 1 320px;margin-left:auto}
+.crumb .search input{min-height:40px;padding:8px 10px;font-size:15px}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:36px;padding-block:22px 0}
+.grid>*{min-width:0}
+.top .honours{font-size:18px;margin-top:0}
+.side{display:grid;gap:8px;align-content:start}
+.side>*{min-width:0}
+/* the side column sizes its own tables: names may wrap and the GF/GA columns go when it is narrow */
+.side{container-type:inline-size}
+.side table.ref td:not(.n){white-space:normal}
+.side .next b{overflow-wrap:anywhere}
+@container (max-width:360px){
+  .side table.ref .wide{display:none}
+  .side table.ref td:not(.n):not(.last){max-width:0;width:100%;overflow:hidden}
+  .side table.ref .club{max-width:100%}
+  .side table.ref .club span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+}
+.side h2.sec:first-child{margin-top:0}
+.plate{height:300px}
+table.ref.mini td,table.ref.mini th{padding-block:5px}
+table.ref.mini tr.sel td{font-weight:800}
+.squad{margin-top:30px;border-top:3px solid var(--ink);padding-top:4px}
+.squad h2.title2{font-family:var(--display);font-weight:700;font-size:34px;margin:8px 0 0}
+.cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 26px;margin-top:8px}
+.cols h3{font-size:12.5px;font-weight:800;color:var(--mute);margin:14px 0 4px;border-bottom:2px solid var(--ink);padding-bottom:5px}
+.cols ol{list-style:none;margin:0;padding:0}
+.cols li{display:flex;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--rule);font-family:var(--body);font-size:15.5px}
+.cols li .no{font:800 13px var(--ui);font-variant-numeric:tabular-nums;width:2.2ch;text-align:right;color:var(--mute);flex:none}
+.cols li .nm a{text-decoration:none;color:inherit}.cols li .nm a:hover{text-decoration:underline}
+.cols li .nm{min-width:0;flex:1}
+.cols li .nat{font:12.5px var(--ui);color:var(--mute);white-space:nowrap}
+/* two panes (entry + live/map) whenever the viewport is at least 600px wide and 500px tall */
+@media (max-width:599px),(max-height:499px){.grid{grid-template-columns:1fr;gap:26px}}
+@media (max-width:900px){
+  .crumb .search{flex:1 1 100%;margin-left:0}
+  .cols{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:520px){.cols{grid-template-columns:1fr}}
+.abroad{margin-top:30px;border-top:3px solid var(--ink);padding-top:4px}
+.abroad h2.title2{font-family:var(--display);font-weight:700;font-size:34px;margin:8px 0 0}
+.abroad .lead{font-family:var(--body);font-size:17px;color:var(--mute);margin:6px 0 0;max-width:70ch;text-wrap:pretty}
+.abroad .grid2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:36px;margin-top:8px}
+.abroad .grid2>*{min-width:0}
+.abroad .plate{height:320px}
+.abroad .opps{list-style:none;margin:0;padding:0}
+.abroad .opps li{display:grid;grid-template-columns:26px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.abroad .opps img{width:26px;height:26px;object-fit:contain}
+.abroad .opps a{text-decoration:none;font-weight:600}.abroad .opps a:hover{text-decoration:underline}
+.abroad .opps .rec{font-variant-numeric:tabular-nums;color:var(--mute);font-size:13px;white-space:nowrap}
+.abroad .opps .n{font-weight:800;font-variant-numeric:tabular-nums}
+.abroad .opps small{color:var(--mute);font-weight:400;margin-left:6px}
+table.ref.tl td{white-space:normal}
+table.ref.tl td.sea{white-space:nowrap;font-weight:800}
+table.ref.tl td.ex{white-space:nowrap}
+table.ref.tl td.ex i{font-style:normal;font-weight:800;padding:2px 7px;border:1px solid var(--border);font-size:12px}
+table.ref.tl td.ex i.w{background:var(--up);color:var(--acc-ink);border-color:var(--up)}
+table.ref.tl td.ex i.f{border-color:var(--ink)}
+.ties{display:flex;flex-wrap:wrap;gap:4px 10px}
+.ties span{display:inline-flex;align-items:center;gap:5px;font-size:13.5px;white-space:nowrap}
+.ties img{width:18px;height:18px;object-fit:contain}
+.ties a{text-decoration:none}.ties a:hover{text-decoration:underline}
+.ties b{font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums}
+.ties .l{color:var(--mute)}
+.abroad details{margin-top:8px}.abroad summary{cursor:pointer;font-size:13.5px;font-weight:700;min-height:40px;display:flex;align-items:center}
+@media (max-width:599px),(max-height:499px){.abroad .grid2{grid-template-columns:1fr;gap:24px}.abroad .plate{height:300px}}
+</style>
+</head>
+<body>
+<header class="mast"><div class="wrap">
+  <a class="brand" href="/">footballclub<i>.wiki</i></a>
+  <div class="right">
+    <nav class="top" aria-label="Sections"><a href="/">Leagues</a><a href="/nations/">Nations</a><a href="/worldcup/">World Cup</a><a href="/grounds/">Grounds</a><a href="/near/">Near me</a><a href="/compare/">Compare</a></nav>
+    <div class="tools"><button class="ghost" id="theme" type="button">Dark mode</button></div>
+  </div>
+</div></header>
+<div class="wrap"><div class="crumb">
+  <a href="/" id="back">All leagues</a>
+  <div class="search"><label for="q" class="sr">Find a club, ground or city</label>
+    <input id="q" type="search" placeholder="Find a club, ground or city" autocomplete="off">
+    <ul class="results" id="results" hidden></ul></div>
+</div></div>
+<div id="cover"><section class="cover club-cover" aria-label="Banfield">
+    <img class="ph" src="/img/grounds/235.jpg" alt="Estadio Florencio Sola">
+    <div class="cv wrap"><span class="cc"><img src="/img/crests/235.png" alt=""></span>
+      <div class="ct"><h1>Banfield</h1><p>Liga Profesional · Est. 1896 · Estadio Florencio Sola, Banfield</p></div></div>
+    <a class="credit" href="https://en.wikipedia.org/wiki/Estadio_Florencio_Sola" target="_blank" rel="noopener">Estadio Florencio Sola · Wikimedia</a>
+  </section></div>
+<main class="wrap" id="main"><article><div class="grid"><div class="top">
+      <p class="honours"><b>Honours</b> League 1</p>
+      <dl class="facts"><div><dt>Ground</dt><dd>Estadio Florencio Sola, 34,900</dd></div><div><dt>Manager</dt><dd>Pedro Troglio</dd></div><div><dt>Captain</dt><dd>Facundo Sanguinetti</dd></div><div><dt>Record scorer</dt><dd>Gustavo Albella, 136</dd></div><div><dt>Most appearances</dt><dd>Javier Sanguinetti, 493</dd></div></dl>
+      <noscript><p class="note">League position, next match and squad need JavaScript; the club’s facts above are the static entry.</p></noscript>
+    </div></div></article></main>
+<footer class="colophon"><div class="wrap">
+  <div class="feed" id="feed"><i></i>Daily snapshot</div>
+  <p><b>Sources.</b> Club facts from Wikipedia club and stadium pages and official club sites; managers and captains for 2026-27. Position, next match and squad are read from ESPN’s public feed when it can be reached, otherwise from the daily snapshot. Stadium photographs from Wikimedia Commons, credited on each photo; crests are the property of the clubs. Map tiles from OpenFreeMap, data © OpenStreetMap contributors.</p>
+</div></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/5.6.0/maplibre-gl.js"></script>
+<script>window.FCW_PAGE={"t": "c", "id": "235", "slug": "banfield"}</script>
+<script src="/annual.js?v=11"></script>
+<script>
+(async function(){
+  const $=s=>document.querySelector(s),esc=FCW.esc,fmt=FCW.fmt;
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let map=null;
+  FCW.initTheme(()=>map&&map.retheme());
+  const D=await FCW.load(['flags']);
+  FCW.attachSearch(D,$('#q'),$('#results'));
+  const idFrom=()=>(window.FCW_PAGE&&FCW_PAGE.id)||(location.hash.match(/^#c(\d+)$/)||[])[1];
+  let c=null,squad=null,abroad=null,map2=null;
+
+  function excerpt(){
+    const st=(D.live.standings[c.league]||[]);const me=st.find(r=>r.id===c.espn_id);if(!me)return '';
+    const pool=me.conf?st.filter(r=>r.conf===me.conf):st;
+    const i=pool.indexOf(me),from=Math.max(0,Math.min(i-2,pool.length-5)),rows=pool.slice(from,from+5);
+    return `<h2 class="sec">${esc(D.L[c.league].name)}${me.conf?', '+esc(me.conf)+' Conference':''}</h2>
+      <table class="ref mini"><thead><tr><th class="n">#</th><th>Club</th><th class="n">P</th><th class="n">GD</th><th class="n">Pts</th></tr></thead><tbody>
+      ${rows.map(r=>{const d=D.byId[r.id];return `<tr class="${r===me?'sel':''}"><td class="n">${r.rank}</td><td>${d?`<a class="club" href="${FCW.clubURL(d)}"><img src="${FCW.crest(d)}" alt=""><span>${esc(d.name)}</span></a>`:esc(r.name)}</td><td class="n">${esc(r.p)}</td><td class="n">${esc(r.gd)}</td><td class="n b">${esc(r.pts)}</td></tr>`}).join('')}
+      </tbody></table><p class="note"><a href="/#${FCW.slug(c.league)}">The full table</a></p>`;
+  }
+  function squadHTML(){
+    const pl=squad||[];
+    if(!pl.length)return `<section class="squad"><h2 class="title2">Squad</h2><p class="empty">No squad list for this club yet.</p></section>`;
+    const G=[['GK','Goalkeepers'],['DF','Defenders'],['MF','Midfielders'],['FW','Forwards']];
+    const flag=n=>(D.flags&&D.flags[n])||'';
+    const by=k=>pl.filter(p=>p.pos===k).sort((a,b)=>(a.no??99)-(b.no??99));
+    const rest=pl.filter(p=>!G.some(([k])=>k===p.pos));
+    return `<section class="squad"><h2 class="title2">Squad</h2><p class="note">${pl.length} players, by position and shirt number.</p><div class="cols">
+      ${G.map(([k,t])=>`<div><h3>${t}</h3><ol>${by(k).concat(k==='FW'?rest:[]).map(p=>`<li><span class="no">${p.no??''}</span><span class="nm"><a href="${FCW.playerURL(c,p)}">${esc(p.name)}</a></span><span class="nat" title="${esc(p.nat)}">${flag(p.nat)} ${esc(p.nat||'')}${p.age?' · '+p.age:''}</span></li>`).join('')}</ol></div>`).join('')}
+    </div></section>`;
+  }
+  function liveHTML(){
+    const tl=FCW.teamLive(D,c);
+    return `<h2 class="sec">Next match</h2>${FCW.nextHTML(D,c)}${FCW.formHTML(D,c)?`<h2 class="sec">Form</h2>${FCW.formHTML(D,c)}`:''}
+      ${tl.competitions&&tl.competitions.length?`<h2 class="sec">Competitions this season</h2><div class="comps">${tl.competitions.map(x=>`<span>${esc(FCW.shortComp(x))}</span>`).join('')}</div>`:''}
+      ${excerpt()}`;
+  }
+
+  // ---------- across borders: the club's record in continental competition, from the register's tie tables ----------
+  const RN={W:'Winners',F:'Final',SF:'Semi-finals',QF:'Quarter-finals',R16:'Round of 16',R32:'Round of 32',PO:'Play-off',LP:'League phase',GS:'Group stage',R3:'Third round',R2:'Second round',R1:'First round',Q:'Qualifying'};
+  const rn=x=>RN[x]||x||'';
+  function abroadHTML(){
+    const A=abroad;
+    if(!A)return `<section class="abroad"><h2 class="title2">Across borders</h2><p class="empty">No continental record for ${esc(c.name)} in the register yet.</p></section>`;
+    const seasons=A.seasons.length,ties=A.seasons.reduce((n,s)=>n+s.ties.length,0),first=A.seasons[0].s,last=A.seasons[A.seasons.length-1].s;
+    const nopp=new Set(A.seasons.flatMap(s=>s.ties.map(t=>t.id||t.opp))).size,ncty=A.countries.length;
+    const region=FCW.region(D,c.league),where=region==='eu'?'Europe':'continental competition';
+    const lead=`${esc(c.name)} have played ${seasons} season${seasons===1?'':'s'} in ${where} since ${esc(first)}: ${ties} ties against ${nopp} opponents from ${ncty} countries${A.register_only?'':', as recorded on Wikipedia'}.${A.register_only?' No tie-by-tie record is published for the club; these are the meetings recorded on other register clubs’ pages, so the list is partial.':''}`;
+    const comps=`<table class="ref mini"><thead><tr><th>Competition</th><th class="n">Seasons</th><th class="n">Ties</th><th class="n">W</th><th class="n">D</th><th class="n">L</th><th>Best</th></tr></thead><tbody>
+      ${A.comps.map(x=>`<tr><td>${esc(x.name)}</td><td class="n">${x.seasons}</td><td class="n">${x.ties}</td><td class="n b">${x.w}</td><td class="n">${x.d}</td><td class="n">${x.l}</td><td>${x.best==='W'?`<b>Winners${x.titles?' ×'+x.titles:''}</b>`:esc(rn(x.best))}</td></tr>`).join('')}
+      </tbody></table>`;
+    const opps=`<ul class="opps">${A.opponents.slice(0,10).map(o=>{const d=o.id&&D.byId[o.id];
+      return `<li>${d?`<img src="${FCW.crest(d)}" alt="">`:'<span></span>'}<span>${d?`<a href="${FCW.clubURL(d)}">${esc(d.name)}</a>`:esc(o.name)}<small>${esc(o.country||'')}</small></span><span class="rec">W${o.w} D${o.d} L${o.l} · last ${esc(o.last)}</span><span class="n">${o.ties}</span></li>`}).join('')}</ul>`;
+    const row=s=>`<tr><td class="sea">${esc(s.s)}</td><td>${esc(A.comps.find(x=>x.key===s.comp)?.name||s.comp)}</td><td class="ex"><i class="${s.exit==='W'?'w':s.exit==='F'?'f':''}">${esc(rn(s.exit))}</i></td><td><div class="ties">${s.ties.map(t=>{const d=t.id&&D.byId[t.id];
+      const sc=t.agg&&t.agg!==t.h?t.agg:(t.h&&t.a&&t.h!==t.a?t.h+', '+t.a:(t.h||t.a||t.agg||''));
+      return `<span class="${t.o==='L'?'l':''}" title="${esc(t.r||'')}${t.c?' · '+esc(t.c):''}">${d?`<img src="${FCW.crest(d)}" alt=""><a href="${FCW.clubURL(d)}">${esc(d.name)}</a>`:esc(t.opp)}${sc?`<b>${esc(sc)}</b>`:''}</span>`}).join('')}</div></td></tr>`;
+    const recent=A.seasons.slice(-8).reverse(),older=A.seasons.slice(0,-8).reverse();
+    const grounds=A.grounds.map(id=>D.byId[id]).filter(d=>d&&d.lat!=null);
+    return `<section class="abroad"><h2 class="title2">Across borders</h2><p class="lead">${lead}</p>
+      <div class="grid2">
+        <div><h2 class="sec">Record by competition</h2><div class="tw">${comps}</div>
+          <h2 class="sec">Most-faced opponents</h2>${opps}</div>
+        <div><h2 class="sec">Connected grounds</h2>
+          <section class="plate" aria-label="Grounds of opponents in the register"><div class="map" id="map2" role="region" aria-label="Map of the grounds of ${esc(c.name)}’s continental opponents"></div></section>
+          <p class="note">${grounds.length} of those opponents are in this register; their grounds are marked, ${esc(c.stadium||c.name)} ringed. Tap a crest to open that club.</p>
+          ${A.countries.length?`<h2 class="sec">Opponents by country</h2><div class="comps">${A.countries.slice(0,18).map(x=>`<span>${esc(x.c)} <b>${x.n}</b></span>`).join('')}</div>`:''}</div>
+      </div>
+      <h2 class="sec">Season by season</h2>
+      <div class="tw"><table class="ref tl"><thead><tr><th>Season</th><th>Competition</th><th>Reached</th><th>Ties (scores read ${esc(c.name)} first)</th></tr></thead><tbody>${recent.map(row).join('')}</tbody></table></div>
+      ${older.length?`<details><summary>Earlier seasons (${older.length})</summary><div class="tw"><table class="ref tl"><tbody>${older.map(row).join('')}</tbody></table></div></details>`:''}
+      <p class="note">${A.register_only?'Compiled from the European-record tables of other clubs in this register.':`Source: <a href="${esc(A.source)}" target="_blank" rel="noopener">Wikipedia</a>, with meetings recorded on other register clubs’ pages added where the club’s own table stops short.`}</p>
+    </section>`;
+  }
+  async function drawMap2(){
+    const el=document.getElementById('map2');if(!el||!window.maplibregl||!abroad)return;
+    if(map2){try{map2.remove()}catch(e){}map2=null}
+    const set=new Set(abroad.grounds);const list=D.clubs.filter(d=>d.lat!=null&&(set.has(d.espn_id)||d===c));
+    if(!list.length)return;
+    await FCW.loadCrests(list);
+    map2=FCW.makeMap('map2',{clubs:list,center:[c.lon,c.lat],zoom:3,scale:.85,labelsFrom:7,scaleBar:false,cooperative:true,
+      onClick:id=>{if(id!==c.espn_id)location.href=FCW.clubURL(D.byId[id])},onReady:()=>map2.select(c.espn_id)});
+    const near=list.filter(d=>FCW.region(D,d.league)===FCW.region(D,c.league));const fitList=near.length>2?near:list;
+    map2.once('load',()=>{const b=new maplibregl.LngLatBounds();fitList.forEach(d=>b.extend([d.lon,d.lat]));map2.fitBounds(b,{padding:30,maxZoom:6,duration:0})});
+  }
+  function draw(){
+    const l=D.L[c.league];
+    const prev=FCW.lastClub(c.espn_id);
+    document.title=c.name+' · footballclub.wiki';
+    $('#back').textContent=l.name;$('#back').href='/#'+FCW.slug(c.league);
+    $('#cover').innerHTML=FCW.clubCoverHTML(D,c);
+    $('#main').innerHTML=`<article>
+      <div class="grid">
+        <div class="top">
+          <p class="honours"><b>Honours</b> ${FCW.honours(D,c)}</p>
+          ${FCW.factsHTML(D,c)}
+          <div class="btns">${c.website?`<a class="pri" href="${esc(c.website)}" target="_blank" rel="noopener">Club website</a>`:''}${c.instagram?`<a href="${esc(c.instagram)}" target="_blank" rel="noopener">Instagram</a>`:''}<a href="https://www.espn.com/soccer/team/fixtures/_/id/${c.espn_id}" target="_blank" rel="noopener">Fixtures on ESPN</a><a href="/compare/#c${c.espn_id}">Compare with…</a>${prev&&prev!==c.espn_id&&D.byId[prev]?`<a href="/compare/#c${c.espn_id}-c${prev}">Compare with ${esc(D.byId[prev].name)}</a>`:''}<span class="sharebox"></span></div>
+        </div>
+        <div class="side">
+          <div id="live" class="side">${liveHTML()}</div>
+          <h2 class="sec">The ground</h2>
+          <section class="plate" aria-label="Map of ${esc(c.stadium)}"><div class="map" id="map" role="region" aria-label="Map of ${esc(c.stadium)} and nearby grounds" aria-describedby="mapdesc"></div></section>
+          <p class="sr" id="mapdesc">${esc(c.stadium)} is in ${esc(c.city)}${c.capacity?', capacity '+fmt(c.capacity):''}. The nearest other grounds in the register are listed next.</p>
+          <h2 class="sec">Nearest grounds</h2>${FCW.nearHTML(D,c,true)}
+          <p class="note"><a href="/grounds/#c${c.espn_id}">See it on the grounds map</a></p>
+        </div>
+      </div>
+      <div id="sq">${squadHTML()}</div>
+      <div id="abroad">${abroadHTML()}</div>
+    </article>`;
+    $('.sharebox').replaceWith(FCW.shareButton(c.name+' · footballclub.wiki'));
+    drawMap();drawMap2();
+  }
+  async function drawMap(){
+    if(!window.maplibregl||c.lat==null)return;
+    if(map){try{map.remove()}catch(e){}map=null}
+    await FCW.loadCrests(D.clubs);
+    map=FCW.makeMap('map',{clubs:D.clubs,center:[c.lon,c.lat],zoom:13,scale:1,labelsFrom:11,cooperative:true,
+      onClick:id=>{if(id!==c.espn_id)location.href=FCW.clubURL(D.byId[id])},onReady:()=>map.select(c.espn_id)});
+    map.select(c.espn_id);
+  }
+  // Every club has its own address (/club/<slug>/, pre-rendered by scripts/build_pages.py). This page, /club/,
+  // is the template and the home of the old #c<id> links: it sends them on to the club's address.
+  function noClub(){
+    const id=idFrom();
+    document.title='Club · footballclub.wiki';$('#cover').innerHTML='';
+    $('#main').innerHTML=`<div class="nopage"><h1>${id?'No club with that id':'Which club?'}</h1>
+      <p>${id?`There is no club <code>${esc(id)}</code> in the register. `:''}Type a name above, or start from <a href="/">the league tables</a>, <a href="/grounds/">the grounds map</a> or <a href="/near/">a match near you</a>.</p>
+      <p class="note">${D.clubs.length} clubs across ${Object.keys(D.L).length} leagues.</p></div>`;
+    $('#q').focus();
+  }
+  async function open(){
+    c=D.byId[idFrom()]||null;
+    if(!c){noClub();return}
+    if(!window.FCW_PAGE&&c.slug){location.replace(FCW.clubURL(c));return}
+    squad=null;abroad=null;
+    draw();if(!window.FCW_PAGE)scrollTo({top:0,behavior:'auto'});
+    const me=c;
+    fetch('/data/rosters/'+c.espn_id+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(p=>{if(me!==c||!p)return;squad=p;$('#sq').innerHTML=squadHTML()}).catch(()=>{});
+    fetch('/data/europe/'+c.espn_id+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(a=>{if(me!==c)return;abroad=a;$('#abroad').innerHTML=abroadHTML();drawMap2()}).catch(()=>{});
+    Promise.allSettled([FCW.refreshTeam(D,c.espn_id),FCW.refreshStandings(D,[c.league]),FCW.refreshRoster(D,c).then(p=>{if(p&&p.length>=(squad||[]).length*.6)squad=p})])
+      .then(r=>{if(me!==c)return;FCW.feedLine(D);
+        $('#live').innerHTML=liveHTML();$('#sq').innerHTML=squadHTML();
+        const f=$('.top dl.facts');if(f)f.outerHTML=FCW.factsHTML(D,c)});
+  }
+  addEventListener('hashchange',open);
+  FCW.feedLine(D);open();
+})().catch(e=>{document.getElementById('main').innerHTML='<p class="empty">This club didn’t load. Check your connection and reload the page.</p>';console.error(e)});
+FCW.registerSW();
+</script>
+</body>
+</html>

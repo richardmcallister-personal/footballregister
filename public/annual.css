@@ -108,6 +108,19 @@ dl.facts dd{margin:0;text-align:right;min-width:0}
 .next b{display:block;font-family:var(--display);font-size:22px;line-height:1.05;font-weight:700}
 .next span{color:var(--mute);font-size:13.5px}
 .comps{display:flex;gap:6px;flex-wrap:wrap}
+/* results list: the score sits where the kick-off time sits in the fixtures list; winners in bold */
+.fixtures.results time b{font-size:17px;letter-spacing:.02em}.fixtures.results time small{font-size:10px;font-weight:600;margin-left:1px}
+.fixtures.results .hn.w,.fixtures.results .an.w{font-weight:800}.fixtures.results .hn:not(.w),.fixtures.results .an:not(.w){font-weight:600;color:var(--mute)}
+/* form strip: last five results, oldest first */
+.form{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.form a,.form span.p{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border);padding:4px 9px 4px 5px;min-height:34px;font:600 12.5px var(--ui);color:var(--mute);text-decoration:none;background:var(--land)}
+.form a:hover span{text-decoration:underline;color:var(--ink)}
+.form b{display:inline-grid;place-items:center;width:22px;height:22px;font:800 12px var(--ui);color:#fff;background:var(--mute)}
+.form b.W{background:var(--up)}.form b.L{background:var(--warn)}
+/* the template pages with no club or nation in the address */
+.nopage{max-width:60ch;padding-block:24px 10px}.nopage h1{font:800 40px/1 var(--display);margin:0 0 10px}.nopage p{font-family:var(--body);font-size:17px;line-height:1.5;margin:0 0 10px}.nopage code{font:600 14px ui-monospace,monospace}
+/* season-over line on a league table */
+.dek .over{display:inline-block;border:1px solid var(--ink);padding:1px 7px;font:700 12.5px var(--ui);margin-right:4px;vertical-align:2px}
 .comps span{border:1px solid var(--border);padding:3px 8px;font-size:12.5px}
 .near{list-style:none;margin:0;padding:0}
 .near a,.near button{display:flex;gap:10px;align-items:center;width:100%;background:transparent;border:0;border-top:1px solid var(--rule);color:var(--ink);font:15px var(--ui);min-height:44px;padding:4px 0;cursor:pointer;text-align:left;text-decoration:none}
