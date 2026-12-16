@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Literata:opsz,wght@7..72,400;7..72,600&family=Public+Sans:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/5.6.0/maplibre-gl.css">
-<link rel="stylesheet" href="/annual.css?v=8">
+<link rel="stylesheet" href="/annual.css?v=9">
 <script>try{const t=localStorage.getItem('ecr-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 /* Club: one yearbook entry. Photo and record on the left; position, fixture and the ground's place on the right; squad below. */
@@ -24,6 +24,17 @@
 .grid>*{min-width:0}
 .top .honours{font-size:18px;margin-top:0}
 .side{display:grid;gap:8px;align-content:start}
+.side>*{min-width:0}
+/* the side column sizes its own tables: names may wrap and the GF/GA columns go when it is narrow */
+.side{container-type:inline-size}
+.side table.ref td:not(.n){white-space:normal}
+.side .next b{overflow-wrap:anywhere}
+@container (max-width:360px){
+  .side table.ref .wide{display:none}
+  .side table.ref td:not(.n):not(.last){max-width:0;width:100%;overflow:hidden}
+  .side table.ref .club{max-width:100%}
+  .side table.ref .club span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+}
 .side h2.sec:first-child{margin-top:0}
 .plate{height:300px}
 table.ref.mini td,table.ref.mini th{padding-block:5px}
@@ -37,8 +48,9 @@ table.ref.mini tr.sel td{font-weight:800}
 .cols li .no{font:800 13px var(--ui);font-variant-numeric:tabular-nums;width:2.2ch;text-align:right;color:var(--mute);flex:none}
 .cols li .nm{min-width:0;flex:1}
 .cols li .nat{font:12.5px var(--ui);color:var(--mute);white-space:nowrap}
+/* two panes (entry + live/map) whenever the viewport is at least 600px wide and 500px tall */
+@media (max-width:599px),(max-height:499px){.grid{grid-template-columns:1fr;gap:26px}}
 @media (max-width:900px){
-  .grid{grid-template-columns:1fr;gap:26px}
   .crumb .search{flex:1 1 100%;margin-left:0}
   .cols{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
@@ -69,7 +81,7 @@ table.ref.tl td.ex i.f{border-color:var(--ink)}
 .ties b{font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums}
 .ties .l{color:var(--mute)}
 .abroad details{margin-top:8px}.abroad summary{cursor:pointer;font-size:13.5px;font-weight:700;min-height:40px;display:flex;align-items:center}
-@media (max-width:900px){.abroad .grid2{grid-template-columns:1fr;gap:24px}.abroad .plate{height:300px}}
+@media (max-width:599px),(max-height:499px){.abroad .grid2{grid-template-columns:1fr;gap:24px}.abroad .plate{height:300px}}
 </style>
 </head>
 <body>

@@ -79,6 +79,11 @@ See README.md for the file layout and data model. This file covers how the site 
   `LIB_URLS` to match), or installed copies keep the old library. Content edits need no bump.
 - Offline, the tables and club entries work from the cached snapshot; map tiles can't load.
 - When `annual.css` or `annual.js` changes, bump the `?v=` stamp on their tags in every HTML file.
+- Layout is width-driven, one threshold: two panes (table/map + selected entry, club entry + side) from
+  600px wide when the viewport is also 500px tall — `@media (max-width:599px),(max-height:499px)` is the
+  one-column rule. Asides are fluid (`clamp(260px,40%,380px)`), tables and side panels size themselves
+  with `@container` queries. No device-specific breakpoints (this is what makes iPhone Duo, iPad and
+  phone-landscape all fall out of the same rule); density rules (chips strip, cover) stay at 900px.
 - `_headers` serves `sw.js` with `no-cache` so updates reach users on their next visit.
 
 ## Working rules

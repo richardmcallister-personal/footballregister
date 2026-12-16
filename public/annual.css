@@ -207,8 +207,9 @@ footer.colophon details.srcs summary:focus-visible{outline:2px solid var(--acc);
 footer.colophon details.srcs p{margin-top:4px}
 @media (prefers-reduced-motion:reduce){footer.colophon details.srcs summary::before{transition:none}}
 
-@media (max-width:900px){
-  .brand{font-size:32px}
+@media (max-width:900px){.brand{font-size:32px}}
+/* the league strip scrolls sideways instead of wrapping when the viewport is narrow or short (a landscape phone, a short open display) */
+@media (max-width:900px),(max-height:700px){
   .bar .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;flex:1 1 100%}
   .bar .chips::-webkit-scrollbar{display:none}
   .chips a,.chips button{flex:none}

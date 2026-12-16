@@ -17,11 +17,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Literata:opsz,wght@7..72,400;7..72,600&family=Public+Sans:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/5.6.0/maplibre-gl.css">
-<link rel="stylesheet" href="/annual.css?v=8">
+<link rel="stylesheet" href="/annual.css?v=9">
 <script>try{const t=localStorage.getItem('ecr-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 /* Nations: the ranking as the reference table, the selected nation's entry and a world map beside it. */
-main .wrap{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:32px;padding-block:8px 10px}
+main .wrap{display:grid;grid-template-columns:minmax(0,1fr) clamp(260px,40%,380px);gap:32px;padding-block:8px 10px}
 main h1.title{margin-top:20px}
 .page{min-width:0}
 aside{min-width:0}
@@ -40,14 +40,14 @@ table.ref td.coach{max-width:18ch;overflow:hidden;text-overflow:ellipsis}
 .wc img{width:48px;height:32px;object-fit:cover;border:1px solid var(--border)}
 .wc b{font-family:var(--display);font-size:22px;line-height:1;display:block}
 .wc span{color:var(--mute);font-size:13.5px}
-@media (max-width:900px){
+/* two panes (ranking + selected nation) whenever the viewport is at least 600px wide and 500px tall; otherwise one column */
+@media (max-width:599px),(max-height:499px){
   main .wrap{grid-template-columns:1fr;gap:24px}
   aside .stick{position:static}
   aside .entry{display:none}
   .plate{height:340px}
-  table.ref{font-size:14px}
-  table.ref .wide{display:none}
 }
+@container (max-width:520px){table.ref{font-size:14px}table.ref .wide{display:none}}
 </style>
 </head>
 <body>
